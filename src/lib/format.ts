@@ -56,7 +56,7 @@ export function formatDelta(
   } else if (format === "percent") {
     body = `${magnitude.toLocaleString("en-GB", { maximumFractionDigits: 1 })} pts`;
   } else {
-    body = `${magnitude.toLocaleString("en-GB", { maximumFractionDigits: magnitude >= 100 ? 0 : 1 })}${unit && format !== "percent" ? ` ${unit}` : ""}`;
+    body = `${magnitude.toLocaleString("en-GB", { maximumFractionDigits: magnitude >= 100 ? 0 : 1 })}${unit ? ` ${unit}` : ""}`;
   }
   return { text: `${sign}${body}`, good: higherIsBetter ? delta > 0 : delta < 0 };
 }

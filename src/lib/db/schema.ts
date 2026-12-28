@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer, index } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, index } from "drizzle-orm/sqlite-core";
 import type { ScenarioDef, SessionState } from "@/lib/types";
 
 export const scenarios = sqliteTable("scenarios", {
