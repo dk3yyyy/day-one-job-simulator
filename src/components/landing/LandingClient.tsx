@@ -105,7 +105,7 @@ export default function LandingClient({
             </a>
             <Badge className="shrink-0">
               <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-good" />
-              <span className="sm:hidden">No API key</span>
+              <span className="sm:hidden">Runs locally</span>
               <span className="hidden sm:inline">Runs locally</span>
             </Badge>
           </nav>
@@ -154,7 +154,7 @@ export default function LandingClient({
           <div className="mx-auto w-full max-w-6xl px-5 sm:px-6">
             <SectionHead
               title="One workday, three moves"
-              copy="No sign-up, no setup. There is a manager who needs answers, an inbox with history buried in it, and a clock that will not wait."
+              copy="No sign-up, no setup. There is a manager who needs answers, an inbox with history buried in it, and a clock that only moves when you do."
             />
             <div className="grid gap-x-10 gap-y-8 md:grid-cols-3">
               {STEPS.map(({ n, title, copy, Icon }) => (

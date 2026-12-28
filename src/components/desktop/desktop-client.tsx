@@ -218,6 +218,24 @@ export function DesktopClient({ sessionId }: { sessionId: string }) {
     setActionError(null);
   }, []);
 
+  /* ---- Whatever thread is on screen counts as read ---- */
+  useEffect(() => {
+    if (loadState !== "ready" || !view) return;
+    const channel: "chat" | "email" | null =
+      activeApp === "inbox" ? "email" : activeApp === "chat" ? "chat" : null;
+    if (!channel) return;
+    const threads = view.threads
+      .filter((thread) => thread.channel === channel)
+      .sort((a, b) => b.lastAt - a.lastAt);
+    const first = threads[0];
+    if (!first) return;
+    const chosen = channel === "chat" ? chatThreadId : inboxThreadId;
+    // Explicit choice stays; an empty choice adopts the thread already in view.
+    if (chosen !== null) return;
+    const timer = window.setTimeout(() => selectThread(channel, first.id), 0);
+    return () => window.clearTimeout(timer);
+  }, [activeApp, chatThreadId, inboxThreadId, loadState, selectThread, view]);
+
   const handleNeedsYou = useCallback(() => {
     const first = viewRef.current?.choices[0];
     if (!first) return;

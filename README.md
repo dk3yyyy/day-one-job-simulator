@@ -1,7 +1,7 @@
 # Day One — the job simulator for AI-native freshers
 
 Pick any role at any company, work one compressed day inside a simulated desktop — manager chat,
-inbox, task board, the tools of the job and a live business dashboard — then see what your
+inbox, task board, the tools of the job and a business dashboard — then see what your
 decisions did to the business. Every decision also lands on a timeline a recruiter can scan in a
 minute.
 

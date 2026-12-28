@@ -9,7 +9,6 @@ import {
 import type {
   Priority,
   SheetData,
-  TaskCompletion,
   TaskDef,
   TaskInput,
   ToolWorkspace,
@@ -128,7 +127,7 @@ export function getSheetCellValue(sheet: SheetData, ref: string): string {
   return cellText(row[column.key]);
 }
 
-export function completionHint(completion: TaskCompletion): string | undefined {
+export function completionHint(completion: { type: string; hint?: string }): string | undefined {
   return completion.type === "manual" ? undefined : completion.hint;
 }
 

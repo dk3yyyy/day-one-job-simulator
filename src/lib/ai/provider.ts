@@ -42,7 +42,7 @@ function llmConfig() {
 
 export class MockScenarioGenerator implements ScenarioGenerator {
   info(): GeneratorInfo {
-    return { kind: "mock", label: "Offline mock · templated scenario" };
+    return { kind: "mock", label: "Offline mock, templated scenario" };
   }
 
   async generate(brief: ScenarioBrief): Promise<GenerateResult> {
@@ -138,4 +138,11 @@ export function getScenarioGenerator(): ScenarioGenerator {
 
 export function generatorInfo(): GeneratorInfo {
   return getScenarioGenerator().info();
+}
+
+/** Seeds are hand-written; label them honestly instead of as generated templates. */
+export function sessionGeneratorInfo(origin: ScenarioDef["origin"]): GeneratorInfo {
+  const info = generatorInfo();
+  if (origin === "seed") return { kind: info.kind, label: "Handwritten scenario, offline" };
+  return info;
 }

@@ -1,5 +1,5 @@
 import { fail, json, readJson } from "@/app/api/_helpers";
-import { generatorInfo } from "@/lib/ai/provider";
+import { sessionGeneratorInfo } from "@/lib/ai/provider";
 import { getScenario, getSession, saveSession } from "@/lib/db/repo";
 import { applyAction, buildView, computeResults } from "@/lib/engine";
 import type { SessionAction } from "@/lib/types";
@@ -25,7 +25,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
     if (!result.ok) return json({ error: result.error }, 400);
 
     saveSession(result.state);
-    const view = { ...buildView(result.state, scenario), generator: generatorInfo() };
+    const view = { ...buildView(result.state, scenario), generator: sessionGeneratorInfo(scenario.origin) };
     const results = result.state.finished ? computeResults(result.state, scenario) : undefined;
     return json({ view, results });
   } catch (err) {

@@ -13,6 +13,8 @@ import type {
   ScenarioMeta,
   SessionState,
   SessionView,
+  TaskCompletion,
+  TaskCompletionView,
   TaskView,
   ThreadView,
   ToolWorkspace,
@@ -44,7 +46,11 @@ export function buildView(state: SessionState, scenario: ScenarioDef): SessionVi
       answered: answeredChoiceIds.has(choice.id) || record !== undefined,
       options: choice.options.map((option) => {
         const locked = isOptionLocked(option, state.cluesFound);
-        const optionView: OptionView = { id: option.id, text: option.text, locked };
+        const optionView: OptionView = {
+          id: option.id,
+          text: locked ? "Locked until you find the context" : option.text,
+          locked,
+        };
         if (locked) optionView.lockHint = LOCK_HINT;
         return optionView;
       }),
@@ -134,7 +140,7 @@ export function buildView(state: SessionState, scenario: ScenarioDef): SessionVi
       priority: task.priority,
       status: taskState?.status ?? "todo",
       tool: task.tool,
-      completion: structuredClone(task.completion),
+      completion: publicCompletion(task.completion),
     };
     if (task.dueAt !== undefined) {
       taskView.dueAt = task.dueAt;
@@ -246,4 +252,24 @@ function applyToolEdits(state: SessionState, scenario: ScenarioDef): ToolWorkspa
   }
 
   return tools;
+}
+
+/** Drops the validation answer key before a task crosses to the browser. */
+function publicCompletion(completion: TaskCompletion): TaskCompletionView {
+  switch (completion.type) {
+    case "spreadsheet-cell":
+      return { type: "spreadsheet-cell", sheetId: completion.sheetId, cell: completion.cell, hint: completion.hint };
+    case "code-check":
+      return { type: "code-check", fileId: completion.fileId, hint: completion.hint };
+    case "crm-field":
+      return {
+        type: "crm-field",
+        collectionId: completion.collectionId,
+        recordId: completion.recordId,
+        field: completion.field,
+        hint: completion.hint,
+      };
+    default:
+      return { type: "manual" };
+  }
 }

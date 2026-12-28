@@ -405,6 +405,13 @@ export interface ThreadView {
   lastAt: number;
 }
 
+/** What the browser may know about how a task is checked: never the expected answer. */
+export type TaskCompletionView =
+  | { type: "manual" }
+  | { type: "spreadsheet-cell"; sheetId: string; cell: string; hint?: string }
+  | { type: "code-check"; fileId: string; hint?: string }
+  | { type: "crm-field"; collectionId: string; recordId: string; field: string; hint?: string };
+
 export interface TaskView {
   id: string;
   title: string;
@@ -414,7 +421,7 @@ export interface TaskView {
   dueAt?: number;
   dueLabel?: string;
   tool: TaskDef["tool"];
-  completion: TaskCompletion;
+  completion: TaskCompletionView;
   lastError?: string;
 }
 

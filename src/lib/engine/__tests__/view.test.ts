@@ -82,7 +82,13 @@ describe("buildView", () => {
       priority: "urgent",
     });
     expect(view.tasks[2]).toMatchObject({ id: "t-crm", dueAt: 50, dueLabel: "09:50", tool: "crm" });
-    expect(view.tasks[1].completion).toEqual(scenario.tasks.find((task) => task.id === "t-code")?.completion);
+    expect(view.tasks[1].completion).toEqual({
+      type: "code-check",
+      fileId: "file-1",
+      hint: "Make the handler return 42",
+    });
+    // the browser never receives the validation answer key
+    expect(JSON.stringify(view)).not.toContain("mustMatch");
 
     const atFive = advance(state, scenario);
     const later = buildView(atFive, scenario);
@@ -169,7 +175,7 @@ describe("buildView", () => {
     expect(messageChoice?.answeredOptionId).toBeUndefined();
     expect(messageChoice?.options.find((option) => option.id === "o-hold")).toEqual({
       id: "o-hold",
-      text: "Hold the refund and check the contract",
+      text: "Locked until you find the context",
       locked: true,
       lockHint: "Find the context first",
     });
