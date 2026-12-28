@@ -265,13 +265,52 @@ export function DesktopClient({ sessionId }: { sessionId: string }) {
     setFocusRecord(null);
   }, []);
 
-  const handleSheetEdit = useCallback((sheetId: string, cell: string, value: string) => {
-    setSheetEdits((prev) => ({ ...prev, [sheetId]: { ...(prev[sheetId] ?? {}), [cell]: value } }));
+  /* ---- Edits save quietly after a pause, so a reload resumes in place ---- */
+  const editQueueRef = useRef<SessionAction | null>(null);
+  const editTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (editTimerRef.current !== null) window.clearTimeout(editTimerRef.current);
+    };
   }, []);
 
-  const handleFileEdit = useCallback((fileId: string, content: string) => {
-    setFileEdits((prev) => ({ ...prev, [fileId]: content }));
-  }, []);
+  const queueEditSave = useCallback(
+    (action: SessionAction) => {
+      editQueueRef.current = action;
+      if (editTimerRef.current !== null) window.clearTimeout(editTimerRef.current);
+      const attempt = () => {
+        const pending = editQueueRef.current;
+        if (!pending) return;
+        if (busyRef.current) {
+          // Another action is in flight; try again shortly rather than dropping the edit.
+          editTimerRef.current = window.setTimeout(attempt, 400);
+          return;
+        }
+        editQueueRef.current = null;
+        editTimerRef.current = null;
+        void runAction(pending, { silent: true });
+      };
+      editTimerRef.current = window.setTimeout(attempt, 600);
+    },
+    [runAction],
+  );
+
+  const handleSheetEdit = useCallback(
+    (sheetId: string, cell: string, value: string) => {
+      setSheetEdits((prev) => ({ ...prev, [sheetId]: { ...(prev[sheetId] ?? {}), [cell]: value } }));
+      queueEditSave({ type: "edit-sheet", sheetId, cell, value });
+    },
+    [queueEditSave],
+  );
+
+  const handleFileEdit = useCallback(
+    (fileId: string, content: string) => {
+      setFileEdits((prev) => ({ ...prev, [fileId]: content }));
+      queueEditSave({ type: "edit-file", fileId, content });
+    },
+    [queueEditSave],
+  );
 
   const handleCrmEdit = useCallback(
     (collectionId: string, recordId: string, field: string, value: string) => {
@@ -282,8 +321,9 @@ export function DesktopClient({ sessionId }: { sessionId: string }) {
           [recordId]: { ...(prev[collectionId]?.[recordId] ?? {}), [field]: value },
         },
       }));
+      queueEditSave({ type: "edit-crm", collectionId, recordId, field, value });
     },
-    [],
+    [queueEditSave],
   );
 
   /* ---- Render states ---- */
@@ -349,7 +389,7 @@ export function DesktopClient({ sessionId }: { sessionId: string }) {
         </div>
       )}
 
-      <main className="flex min-h-0 flex-1 gap-3">
+      <main className="flex min-h-0 flex-1 flex-col gap-3 md:flex-row">
         <Dock
           view={view}
           activeApp={activeApp}

@@ -354,6 +354,9 @@ export type SessionAction =
   | { type: "read"; messageId: string }
   | { type: "answer"; choiceId: string; optionId: string }
   | { type: "complete-task"; taskId: string; input?: TaskInput }
+  | { type: "edit-sheet"; sheetId: string; cell: string; value: string }
+  | { type: "edit-file"; fileId: string; content: string }
+  | { type: "edit-crm"; collectionId: string; recordId: string; field: string; value: string }
   | { type: "end-day" };
 
 export type ActionResult =

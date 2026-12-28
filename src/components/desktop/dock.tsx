@@ -42,9 +42,12 @@ export function Dock({ view, activeApp, onSelectApp, busy, onAdvance }: DockProp
   const nextLabel = view.nextEventLabel ? `to ${view.nextEventLabel}` : "to end of day";
 
   return (
-    <div className="flex w-[84px] shrink-0 flex-col gap-3 lg:w-[96px]">
+    <div className="flex w-full shrink-0 flex-col gap-3 md:w-[84px] lg:w-[96px]">
       <Glass as="aside" className="flex min-h-0 flex-1 flex-col p-1.5 lg:p-2">
-        <nav aria-label="Desktop apps" className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto">
+        <nav
+          aria-label="Desktop apps"
+          className="flex min-h-0 flex-1 flex-row gap-1 overflow-x-auto md:flex-col md:overflow-y-auto"
+        >
           {APP_META.map((app) => {
             const active = activeApp === app.id;
             const { count, countLabel, pending } = counts[app.id];
@@ -61,7 +64,7 @@ export function Dock({ view, activeApp, onSelectApp, busy, onAdvance }: DockProp
                 aria-label={label}
                 title={label}
                 className={cx(
-                  "relative flex w-full shrink-0 flex-col items-center gap-1 rounded-xl px-1 py-2.5 text-[11px] font-medium transition-colors",
+                  "relative flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl px-1 py-2.5 text-[11px] font-medium transition-colors md:w-full md:flex-none",
                   active
                     ? "bg-ink text-panel"
                     : "text-muted hover:bg-panel-2 hover:text-ink",
@@ -99,7 +102,7 @@ export function Dock({ view, activeApp, onSelectApp, busy, onAdvance }: DockProp
           disabled={busy}
           aria-label={`Advance ${nextLabel}`}
           className={cx(
-            "flex w-full flex-col items-center justify-center rounded-xl bg-accent px-1.5 py-2.5 text-accent-ink shadow-accent transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-45",
+            "flex w-full flex-row items-center justify-center gap-2 rounded-xl bg-accent px-2 py-2.5 text-accent-ink shadow-accent transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-45 md:flex-col md:gap-0 md:px-1.5",
             FOCUS_RING,
           )}
         >
@@ -107,7 +110,7 @@ export function Dock({ view, activeApp, onSelectApp, busy, onAdvance }: DockProp
             {busy ? <Spinner className="h-3.5 w-3.5" /> : <FastForward size={14} aria-hidden />}
             Advance
           </span>
-          <span className="mt-1.5 max-w-full truncate text-[11px] font-medium leading-none text-accent-ink/80">
+          <span className="max-w-full truncate text-[11px] font-medium leading-none text-accent-ink/80 md:mt-1.5">
             {nextLabel}
           </span>
         </button>

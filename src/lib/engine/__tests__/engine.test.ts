@@ -600,3 +600,95 @@ describe("purity and robustness", () => {
     }
   });
 });
+
+describe("tool edits", () => {
+  it("saves editable sheet cells, normalising the cell ref", () => {
+    const { scenario, state } = setup();
+    const next = expectOk(
+      applyAction(state, scenario, { type: "edit-sheet", sheetId: "sheet-1", cell: "b1", value: "12.50" }),
+    );
+    expect(next.toolEdits.sheets["sheet-1"]).toEqual({ B1: "12.50" });
+    expect(next.clock).toBe(state.clock);
+    expect(next.metrics).toEqual(state.metrics);
+  });
+
+  it("refuses cells that are not editable or not on the sheet", () => {
+    const { scenario, state } = setup();
+    const lockedCell = applyAction(state, scenario, {
+      type: "edit-sheet",
+      sheetId: "sheet-1",
+      cell: "A1",
+      value: "x",
+    });
+    expect(lockedCell.ok).toBe(false);
+    const offSheet = applyAction(state, scenario, {
+      type: "edit-sheet",
+      sheetId: "sheet-1",
+      cell: "B9",
+      value: "x",
+    });
+    expect(offSheet.ok).toBe(false);
+    const unknownSheet = applyAction(state, scenario, {
+      type: "edit-sheet",
+      sheetId: "nope",
+      cell: "B1",
+      value: "x",
+    });
+    expect(unknownSheet.ok).toBe(false);
+    const tooLong = applyAction(state, scenario, {
+      type: "edit-sheet",
+      sheetId: "sheet-1",
+      cell: "B1",
+      value: "x".repeat(500),
+    });
+    expect(tooLong.ok).toBe(false);
+  });
+
+  it("saves file content and CRM fields, refusing read-only targets", () => {
+    const { scenario, state } = setup();
+    const withFile = expectOk(
+      applyAction(state, scenario, { type: "edit-file", fileId: "file-1", content: "return 42;" }),
+    );
+    expect(withFile.toolEdits.files["file-1"]).toBe("return 42;");
+
+    const withCrm = expectOk(
+      applyAction(withFile, scenario, {
+        type: "edit-crm",
+        collectionId: "crm-1",
+        recordId: "rec-1",
+        field: "status",
+        value: "Waiting on customer",
+      }),
+    );
+    expect(withCrm.toolEdits.crm["crm-1"]["rec-1"]["status"]).toBe("Waiting on customer");
+
+    expect(
+      applyAction(withCrm, scenario, {
+        type: "edit-crm",
+        collectionId: "crm-1",
+        recordId: "rec-1",
+        field: "tier",
+        value: "gold",
+      }).ok,
+    ).toBe(false);
+    expect(
+      applyAction(withCrm, scenario, {
+        type: "edit-crm",
+        collectionId: "crm-1",
+        recordId: "rec-9",
+        field: "status",
+        value: "x",
+      }).ok,
+    ).toBe(false);
+    expect(applyAction(withCrm, scenario, { type: "edit-file", fileId: "nope", content: "x" }).ok).toBe(false);
+  });
+
+  it("refuses edits once the day has ended", () => {
+    const { scenario } = setup();
+    const finished = expectOk(applyAction(setup().state, scenario, { type: "end-day" }));
+    expect(finished.finished).toBe(true);
+    expect(
+      applyAction(finished, scenario, { type: "edit-sheet", sheetId: "sheet-1", cell: "B1", value: "1" }).ok,
+    ).toBe(false);
+  });
+});

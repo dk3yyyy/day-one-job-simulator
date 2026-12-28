@@ -23,7 +23,7 @@ export const beanBloomScenario: ScenarioDef = {
     size: "10 people",
   },
   brief:
-    "Bean & Bloom is a ten-person speciality coffee subscription with 2,480 subscribers and about £34k a month in recurring revenue. It's your first day owning the support queue: eleven open tickets, a refund log to total, a roastery about to run short of its flagship Ethiopian lot, and a growth team that wants a win-back list by the afternoon.",
+    "Bean & Bloom is a ten-person speciality coffee subscription with 2,480 subscribers and about £34k a month in recurring revenue. It's your first day owning the support queue: eleven open tickets, a refund log to total up, a roastery about to run short of its flagship Ethiopian lot, and a growth team that wants a win-back list by the afternoon.",
   recruiterBlurb:
     "Tests triage under a live queue, policy-versus-goodwill judgement on refunds, and whether the candidate reads supplier and ops context before promising customers a date.",
   colleagues: [

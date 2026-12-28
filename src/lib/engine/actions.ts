@@ -15,6 +15,7 @@ import {
   isDeliveredAt,
   normalizeCell,
   nextBeat,
+  parseA1,
   parseLooseNumber,
   pushTimeline,
   settle,
@@ -85,6 +86,12 @@ export function applyAction(
         return handleAdvance(next, scenario);
       case "complete-task":
         return handleCompleteTask(next, scenario, action.taskId, action.input);
+      case "edit-sheet":
+        return handleEditSheet(next, scenario, action.sheetId, action.cell, action.value);
+      case "edit-file":
+        return handleEditFile(next, scenario, action.fileId, action.content);
+      case "edit-crm":
+        return handleEditCrm(next, scenario, action.collectionId, action.recordId, action.field, action.value);
       case "end-day":
         finishDay(next, scenario);
         return succeed(next);
@@ -313,5 +320,90 @@ function handleCompleteTask(
   };
   pushTimeline(state, entry);
 
+  return succeed(state);
+}
+
+/* ------------------------------------------------------------------ */
+/* Tool edits                                                          */
+/* ------------------------------------------------------------------ */
+
+const MAX_SHEET_VALUE = 200;
+const MAX_FILE_CONTENT = 60_000;
+const MAX_CRM_VALUE = 1_000;
+
+/** Saves one editable spreadsheet cell so a reload resumes where the player left off. */
+function handleEditSheet(
+  state: SessionState,
+  scenario: ScenarioDef,
+  sheetId: string,
+  cell: string,
+  value: string,
+): ActionResult {
+  if (typeof sheetId !== "string" || typeof cell !== "string") {
+    return fail("That sheet cell is not valid.");
+  }
+  const sheet = scenario.tools.sheets.find((candidate) => candidate.id === sheetId);
+  if (!sheet) return fail("That sheet does not exist.");
+  const ref = cell.trim().toUpperCase();
+  const editable = (sheet.editableCells ?? []).some((candidate) => candidate.toUpperCase() === ref);
+  if (!editable) return fail("That cell is not editable.");
+  const position = parseA1(ref);
+  if (!position || position.row < 0 || position.row >= sheet.rows.length) {
+    return fail("That sheet cell is outside the sheet.");
+  }
+  if (position.col < 0 || position.col >= sheet.columns.length) {
+    return fail("That sheet cell is outside the sheet.");
+  }
+  if (typeof value !== "string" || value.length > MAX_SHEET_VALUE) {
+    return fail("That cell value is too long.");
+  }
+  state.toolEdits.sheets[sheetId] ??= {};
+  state.toolEdits.sheets[sheetId][ref] = value;
+  return succeed(state);
+}
+
+/** Saves the editable file buffer. */
+function handleEditFile(
+  state: SessionState,
+  scenario: ScenarioDef,
+  fileId: string,
+  content: string,
+): ActionResult {
+  if (typeof fileId !== "string") return fail("That file is not valid.");
+  const file = scenario.tools.files.find((candidate) => candidate.id === fileId);
+  if (!file) return fail("That file does not exist.");
+  if (!file.editable) return fail("That file is read only.");
+  if (typeof content !== "string" || content.length > MAX_FILE_CONTENT) {
+    return fail("That file is too large.");
+  }
+  state.toolEdits.files[fileId] = content;
+  return succeed(state);
+}
+
+/** Saves one editable CRM field. */
+function handleEditCrm(
+  state: SessionState,
+  scenario: ScenarioDef,
+  collectionId: string,
+  recordId: string,
+  field: string,
+  value: string,
+): ActionResult {
+  if (typeof collectionId !== "string" || typeof recordId !== "string" || typeof field !== "string") {
+    return fail("That CRM field is not valid.");
+  }
+  const collection = scenario.tools.crm.find((candidate) => candidate.id === collectionId);
+  if (!collection) return fail("That CRM collection does not exist.");
+  if (!collection.records.some((record) => record.id === recordId)) {
+    return fail("That CRM record does not exist.");
+  }
+  const editable = (collection.editableFields ?? []).includes(field);
+  if (!editable) return fail("That CRM field is not editable.");
+  if (typeof value !== "string" || value.length > MAX_CRM_VALUE) {
+    return fail("That field value is too long.");
+  }
+  state.toolEdits.crm[collectionId] ??= {};
+  state.toolEdits.crm[collectionId][recordId] ??= {};
+  state.toolEdits.crm[collectionId][recordId][field] = value;
   return succeed(state);
 }

@@ -4,7 +4,16 @@ import { getScenario, getSession, saveSession } from "@/lib/db/repo";
 import { applyAction, buildView, computeResults } from "@/lib/engine";
 import type { SessionAction } from "@/lib/types";
 
-const ALLOWED = new Set(["advance", "read", "answer", "complete-task", "end-day"]);
+const ALLOWED = new Set([
+  "advance",
+  "read",
+  "answer",
+  "complete-task",
+  "edit-sheet",
+  "edit-file",
+  "edit-crm",
+  "end-day",
+]);
 
 export async function POST(request: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
