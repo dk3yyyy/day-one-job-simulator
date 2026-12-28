@@ -63,8 +63,8 @@ export function Dock({ view, activeApp, onSelectApp, busy, onAdvance }: DockProp
                 className={cx(
                   "relative flex w-full shrink-0 flex-col items-center gap-1 rounded-xl px-1 py-2.5 text-[11px] font-medium transition-colors",
                   active
-                    ? "bg-[#7aa7ff]/15 text-white shadow-[inset_0_0_0_1px_rgba(122,167,255,0.35)]"
-                    : "text-[#8b93a7] hover:bg-white/[0.06] hover:text-white/85",
+                    ? "bg-ink text-panel"
+                    : "text-muted hover:bg-panel-2 hover:text-ink",
                   FOCUS_RING,
                 )}
               >
@@ -73,12 +73,12 @@ export function Dock({ view, activeApp, onSelectApp, busy, onAdvance }: DockProp
                   {(count > 0 || pending > 0) && (
                     <span className="pointer-events-none absolute -right-3.5 -top-1.5 flex items-center gap-0.5">
                       {count > 0 && (
-                        <span className="min-w-[16px] rounded-full bg-[#7aa7ff] px-1 text-center text-[10px] font-bold leading-4 text-[#071021]">
+                        <span className="min-w-[16px] rounded-full bg-accent px-1 text-center text-[12px] font-bold leading-4 text-accent-ink">
                           {count > 99 ? "99+" : count}
                         </span>
                       )}
                       {pending > 0 && (
-                        <span className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#ffc86b] px-1 text-[10px] font-bold leading-4 text-[#231705]">
+                        <span className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-warn-fill px-1 text-[12px] font-bold leading-4 text-ink">
                           {pending}
                         </span>
                       )}
@@ -99,7 +99,7 @@ export function Dock({ view, activeApp, onSelectApp, busy, onAdvance }: DockProp
           disabled={busy}
           aria-label={`Advance ${nextLabel}`}
           className={cx(
-            "flex w-full flex-col items-center justify-center rounded-xl bg-[#7aa7ff] px-1.5 py-2.5 text-[#071021] shadow-[0_8px_28px_rgba(122,167,255,0.32)] transition-colors hover:bg-[#93b8ff] disabled:cursor-not-allowed disabled:opacity-45",
+            "flex w-full flex-col items-center justify-center rounded-xl bg-accent px-1.5 py-2.5 text-accent-ink shadow-accent transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-45",
             FOCUS_RING,
           )}
         >
@@ -107,7 +107,7 @@ export function Dock({ view, activeApp, onSelectApp, busy, onAdvance }: DockProp
             {busy ? <Spinner className="h-3.5 w-3.5" /> : <FastForward size={14} aria-hidden />}
             Advance
           </span>
-          <span className="mt-1.5 max-w-full truncate text-[10px] font-medium leading-none text-[#071021]/70">
+          <span className="mt-1.5 max-w-full truncate text-[11px] font-medium leading-none text-accent-ink/80">
             {nextLabel}
           </span>
         </button>

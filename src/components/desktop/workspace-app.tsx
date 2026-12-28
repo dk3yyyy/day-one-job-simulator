@@ -17,6 +17,7 @@ import {
   cellText,
   columnLetters,
   completionHint,
+  displayCell,
   getSheetCellValue,
   workspaceTabs,
   type CompleteTaskHandler,
@@ -70,14 +71,14 @@ function TaskBar({
   buttonDisabled?: boolean;
 }) {
   return (
-    <div className="rounded-xl border border-[#7aa7ff]/25 bg-[#7aa7ff]/[0.07] px-3.5 py-3">
+    <div className="rounded-xl border border-accent/30 bg-accent/[0.07] px-3.5 py-3">
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="min-w-0 flex-1">
-          <p className="flex items-start gap-2 text-[13px] font-medium leading-snug text-white/90">
-            <ListChecks size={14} className="mt-0.5 shrink-0 text-[#a9c4ff]" aria-hidden />
+          <p className="flex items-start gap-2 text-[13px] font-medium leading-snug text-ink">
+            <ListChecks size={14} className="mt-0.5 shrink-0 text-accent-strong" aria-hidden />
             <span>{title}</span>
           </p>
-          {hint && <p className="mt-1 pl-6 text-xs leading-relaxed text-[#8b93a7]">{hint}</p>}
+          {hint && <p className="mt-1 pl-6 text-xs leading-relaxed text-muted">{hint}</p>}
         </div>
         {actionLabel && onAction && (
           <Button
@@ -93,7 +94,7 @@ function TaskBar({
         )}
       </div>
       {error && (
-        <p role="alert" className="mt-2 pl-6 text-xs leading-relaxed text-[#ffb3b3]">
+        <p role="alert" className="mt-2 pl-6 text-xs leading-relaxed text-bad">
           {error}
         </p>
       )}
@@ -133,12 +134,12 @@ function SheetPanel({
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
       <div className="flex flex-wrap items-baseline gap-2">
-        <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#8b93a7]">
+        <span className="text-[11px] font-medium text-muted">
           Spreadsheet
         </span>
-        <span className="text-[13px] font-medium text-white/85">{sheet.name}</span>
+        <span className="text-[13px] font-medium text-ink">{sheet.name}</span>
         {editableSet.size > 0 && (
-          <span className="text-[11px] text-[#8b93a7]">· shaded cells are editable</span>
+          <span className="text-[11px] text-muted">· shaded cells are editable</span>
         )}
       </div>
 
@@ -167,19 +168,19 @@ function SheetPanel({
         );
       })}
 
-      <div className="overflow-x-auto rounded-xl border border-white/10">
+      <div className="overflow-x-auto rounded-xl border border-line">
         <table className="w-full min-w-[560px] border-collapse text-left text-[13px]">
           <thead>
-            <tr className="border-b border-white/10 bg-white/[0.04]">
-              <th scope="col" className="w-10 px-3 py-2 font-mono text-[10px] font-normal text-[#8b93a7]">
+            <tr className="border-b border-line bg-panel-2">
+              <th scope="col" className="w-10 px-3 py-2 font-mono text-[12px] font-normal text-muted">
                 #
               </th>
               {sheet.columns.map((column, colIndex) => (
                 <th key={column.key} scope="col" className="px-3 py-1.5 align-bottom">
-                  <span className="block font-mono text-[10px] font-normal text-[#8b93a7]/70">
+                  <span className="block font-mono text-[12px] font-normal text-muted">
                     {columnLetters(colIndex)}
                   </span>
-                  <span className="block text-[11px] font-semibold uppercase tracking-wider text-[#8b93a7]">
+                  <span className="block text-[11px] font-semibold text-muted">
                     {column.label}
                   </span>
                 </th>
@@ -188,8 +189,8 @@ function SheetPanel({
           </thead>
           <tbody>
             {sheet.rows.map((row, rowIndex) => (
-              <tr key={rowIndex} className="border-b border-white/[0.06] last:border-0">
-                <td className="px-3 py-1.5 font-mono text-[11px] text-[#8b93a7]">{rowIndex + 1}</td>
+              <tr key={rowIndex} className="border-b border-line last:border-0">
+                <td className="px-3 py-1.5 font-mono text-[11px] text-muted">{rowIndex + 1}</td>
                 {sheet.columns.map((column, colIndex) => {
                   const ref = cellRefFor(rowIndex, colIndex);
                   const editable = editableSet.has(ref);
@@ -197,7 +198,7 @@ function SheetPanel({
                   return (
                     <td
                       key={column.key}
-                      className={cx("px-3 py-1.5 align-middle", required && "bg-[#7aa7ff]/[0.06]")}
+                      className={cx("px-3 py-1.5 align-middle", required && "bg-accent/[0.06]")}
                     >
                       {editable ? (
                         <input
@@ -207,20 +208,20 @@ function SheetPanel({
                           aria-label={`${column.label}, row ${rowIndex + 1} (${ref})`}
                           spellCheck={false}
                           className={cx(
-                            "h-8 w-full min-w-[72px] rounded-lg border px-2 font-mono text-[12px] text-white/90 outline-none transition-colors placeholder:text-white/30 focus-visible:ring-2 focus-visible:ring-[#7aa7ff]/60",
+                            "h-8 w-full min-w-[72px] rounded-lg border px-2 font-mono text-[12px] text-ink outline-none transition-colors placeholder:text-faint focus-visible:ring-2 focus-visible:ring-accent/60",
                             required
-                              ? "border-[#7aa7ff]/60 bg-[#7aa7ff]/[0.1]"
-                              : "border-white/10 bg-[#050a14]/60 focus:border-[#7aa7ff]/50",
+                              ? "border-accent bg-panel"
+                              : "border-field bg-panel focus:border-accent",
                           )}
                         />
                       ) : (
                         <span
                           className={cx(
                             "block px-0.5 font-mono text-[12px]",
-                            required ? "font-semibold text-white" : "text-white/75",
+                            required ? "font-semibold text-ink" : "text-ink-soft",
                           )}
                         >
-                          {cellText(row[column.key])}
+                          {displayCell(row[column.key], column.label)}
                         </span>
                       )}
                     </td>
@@ -232,7 +233,7 @@ function SheetPanel({
               <tr>
                 <td
                   colSpan={sheet.columns.length + 1}
-                  className="px-3 py-6 text-center text-xs text-[#8b93a7]"
+                  className="px-3 py-6 text-center text-xs text-muted"
                 >
                   This sheet is empty.
                 </td>
@@ -271,12 +272,12 @@ function CodePanel({
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#8b93a7]">Code</span>
-        <span className="font-mono text-xs text-white/80">{file.filename}</span>
+        <span className="text-[11px] font-medium text-muted">Code</span>
+        <span className="font-mono text-xs text-ink">{file.filename}</span>
         <Badge tone="neutral">{file.language}</Badge>
         {!file.editable && <Badge tone="warn">Read only</Badge>}
       </div>
-      {file.note && <p className="-mt-1 text-xs leading-relaxed text-[#8b93a7]">{file.note}</p>}
+      {file.note && <p className="-mt-1 text-xs leading-relaxed text-muted">{file.note}</p>}
 
       {tasks.map((task) => {
         const completion = task.completion;
@@ -304,10 +305,10 @@ function CodePanel({
           autoCapitalize="off"
           autoCorrect="off"
           wrap="off"
-          className="min-h-[300px] flex-1 resize-y rounded-xl border border-white/10 bg-[#050a14]/70 p-4 font-mono text-[12.5px] leading-relaxed text-white/90 outline-none transition-colors focus:border-[#7aa7ff]/50 focus-visible:ring-2 focus-visible:ring-[#7aa7ff]/60"
+          className="min-h-[300px] flex-1 resize-y rounded-xl border border-line bg-panel-2/70 p-4 font-mono text-[12.5px] leading-relaxed text-ink outline-none transition-colors focus:border-accent/60 focus-visible:ring-2 focus-visible:ring-accent/60"
         />
       ) : (
-        <pre className="min-h-[220px] flex-1 overflow-auto rounded-xl border border-white/10 bg-[#050a14]/70 p-4 font-mono text-[12.5px] leading-relaxed text-white/80">
+        <pre className="min-h-[220px] flex-1 overflow-auto rounded-xl border border-line bg-panel-2/70 p-4 font-mono text-[12.5px] leading-relaxed text-ink">
           {file.content}
         </pre>
       )}
@@ -346,9 +347,9 @@ function CrmPanel({
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
       <div className="flex flex-wrap items-baseline gap-2">
-        <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#8b93a7]">CRM</span>
-        <span className="text-[13px] font-medium text-white/85">{collection.name}</span>
-        <span className="text-[11px] text-[#8b93a7]">
+        <span className="text-[11px] font-medium text-muted">CRM</span>
+        <span className="text-[13px] font-medium text-ink">{collection.name}</span>
+        <span className="text-[11px] text-muted">
           · {collection.records.length} record{collection.records.length === 1 ? "" : "s"}
         </span>
       </div>
@@ -357,15 +358,15 @@ function CrmPanel({
         <TaskBar key={task.id} title={task.title} hint={completionHint(task.completion)} />
       ))}
 
-      <div className="overflow-x-auto rounded-xl border border-white/10">
+      <div className="overflow-x-auto rounded-xl border border-line">
         <table className="w-full min-w-[640px] border-collapse text-left text-[13px]">
           <thead>
-            <tr className="border-b border-white/10 bg-white/[0.04]">
+            <tr className="border-b border-line bg-panel-2">
               {collection.fields.map((field) => (
                 <th
                   key={field.key}
                   scope="col"
-                  className="px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-[#8b93a7]"
+                  className="px-3 py-2 text-[11px] font-semibold text-muted"
                 >
                   {field.label}
                 </th>
@@ -380,8 +381,8 @@ function CrmPanel({
                 <tr
                   key={record.id}
                   className={cx(
-                    "border-b border-white/[0.06] last:border-0",
-                    focused && "bg-[#7aa7ff]/[0.05]",
+                    "border-b border-line last:border-0",
+                    focused && "bg-accent/[0.05]",
                   )}
                 >
                   {collection.fields.map((field) => {
@@ -396,15 +397,15 @@ function CrmPanel({
                     const value = valueFor(record.id, field.key, record[field.key]);
                     const errorText = task ? errors[task.id] ?? task.lastError : undefined;
                     const inputClass = cx(
-                      "h-9 w-full min-w-[140px] rounded-lg border px-2.5 text-[13px] text-white/90 outline-none transition-colors placeholder:text-white/30 focus-visible:ring-2 focus-visible:ring-[#7aa7ff]/60",
+                      "h-9 w-full min-w-[140px] rounded-lg border px-2.5 text-[13px] text-ink outline-none transition-colors placeholder:text-faint focus-visible:ring-2 focus-visible:ring-accent/60",
                       required
-                        ? "border-[#7aa7ff]/60 bg-[#7aa7ff]/[0.1]"
-                        : "border-white/10 bg-[#050a14]/60 focus:border-[#7aa7ff]/50",
+                        ? "border-accent/60 bg-accent/10"
+                        : "border-line bg-panel-2/60 focus:border-accent/60",
                     );
                     return (
                       <td
                         key={field.key}
-                        className={cx("px-3 py-2 align-top", required && "bg-[#7aa7ff]/[0.05]")}
+                        className={cx("px-3 py-2 align-top", required && "bg-accent/[0.05]")}
                       >
                         {required && task ? (
                           <div className="flex min-w-[168px] max-w-[280px] flex-col gap-1.5">
@@ -439,7 +440,7 @@ function CrmPanel({
                               Save & submit
                             </Button>
                             {errorText && (
-                              <p role="alert" className="text-[11px] leading-snug text-[#ffb3b3]">
+                              <p role="alert" className="text-[11px] leading-snug text-bad">
                                 {errorText}
                               </p>
                             )}
@@ -456,7 +457,7 @@ function CrmPanel({
                             className={inputClass}
                           />
                         ) : (
-                          <span className="block max-w-[300px] break-words text-white/75">{value}</span>
+                          <span className="block max-w-[300px] break-words text-ink-soft">{value}</span>
                         )}
                       </td>
                     );
@@ -468,7 +469,7 @@ function CrmPanel({
               <tr>
                 <td
                   colSpan={Math.max(1, collection.fields.length)}
-                  className="px-3 py-6 text-center text-xs text-[#8b93a7]"
+                  className="px-3 py-6 text-center text-xs text-muted"
                 >
                   No records here yet.
                 </td>
@@ -519,7 +520,7 @@ export function WorkspaceApp({
     if (!outcome.ok) {
       setErrors((prev) => ({
         ...prev,
-        [task.id]: outcome.error ?? "That wasn’t accepted yet — check the hint and try again.",
+        [task.id]: outcome.error ?? "That wasn’t accepted yet. Check the hint and try again.",
       }));
     }
     setSubmittingId(null);
@@ -557,7 +558,7 @@ export function WorkspaceApp({
       <div
         role="tablist"
         aria-label="Workspace tools"
-        className="flex shrink-0 items-center gap-1.5 overflow-x-auto border-b border-white/10 px-3 py-2"
+        className="flex shrink-0 items-center gap-1.5 overflow-x-auto border-b border-line px-3 py-2"
       >
         {tabs.map((tab) => {
           const selected = tab.key === active.key;
@@ -571,8 +572,8 @@ export function WorkspaceApp({
               className={cx(
                 "inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors",
                 selected
-                  ? "bg-[#7aa7ff]/15 text-white shadow-[inset_0_0_0_1px_rgba(122,167,255,0.35)]"
-                  : "text-[#8b93a7] hover:bg-white/[0.06] hover:text-white/85",
+                  ? "bg-accent/15 text-ink ring-1 ring-inset ring-accent/40"
+                  : "text-muted hover:bg-panel-2 hover:text-ink",
                 FOCUS_RING,
               )}
             >

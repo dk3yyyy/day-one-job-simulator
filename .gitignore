@@ -42,3 +42,6 @@ next-env.d.ts
 
 # local app data (SQLite)
 /data/
+
+# Hallmark render artifacts
+.hallmark/

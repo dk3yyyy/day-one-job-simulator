@@ -16,11 +16,11 @@ function Tile({
 }) {
   return (
     <Glass className="p-4">
-      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-white/40">{label}</p>
-      <p className="mt-2 text-xl font-semibold tracking-tight text-white tabular-nums sm:text-2xl">
+      <p className="text-[12px] text-faint">{label}</p>
+      <p className="mt-2 text-xl font-semibold tracking-tight text-ink tabular-nums sm:text-2xl">
         {value}
       </p>
-      <p className={cx("mt-1 text-[11px]", warn ? "text-[#ffd48f]" : "text-white/40")}>
+      <p className={cx("mt-1 text-[11px]", warn ? "text-warn" : "text-faint")}>
         {note}
       </p>
     </Glass>
@@ -60,7 +60,7 @@ export default function StatsRow({ stats }: { stats: ResultsStats }) {
           warn={unanswered > 0}
         />
         <Glass className="col-span-2 p-4">
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-white/40">
+          <p className="text-[12px] text-faint">
             Signal mix
           </p>
           <div className="mt-2.5 grid grid-cols-2 gap-x-2 gap-y-2">
@@ -72,7 +72,7 @@ export default function StatsRow({ stats }: { stats: ResultsStats }) {
                   <span
                     className={cx(
                       "font-mono text-[11px] tabular-nums",
-                      count > 0 ? "text-white/60" : "text-white/25",
+                      count > 0 ? "text-muted" : "text-faint",
                     )}
                   >
                     ×{count}

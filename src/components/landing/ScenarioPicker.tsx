@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  ArrowUpRight,
+  ArrowRight,
   BarChart3,
   Briefcase,
   Building2,
@@ -24,7 +24,7 @@ const ROLE_FAMILY: Record<RoleFamily, { label: string; Icon: LucideIcon }> = {
 };
 
 const CARD_FOCUS =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7aa7ff]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#070b14]";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-paper";
 
 export default function ScenarioPicker({
   scenarios,
@@ -61,23 +61,23 @@ export default function ScenarioPicker({
   if (ordered.length === 0) {
     return (
       <Glass className="p-10 text-center sm:p-12">
-        <div className="mx-auto grid h-11 w-11 place-items-center rounded-2xl border border-white/10 bg-white/[0.04] text-white/50">
+        <div className="mx-auto grid h-11 w-11 place-items-center rounded-2xl border border-line bg-panel-2 text-muted">
           <Inbox className="h-5 w-5" />
         </div>
-        <h3 className="mt-4 text-base font-medium text-white/85">No workdays seeded yet</h3>
-        <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-white/50">
+        <h3 className="mt-4 text-base font-medium text-ink">No workdays seeded yet</h3>
+        <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
           The scenario library is empty. Run the seed script to add the three starter roles,
           then reload this page.
         </p>
-        <code className="mt-4 inline-flex items-center rounded-lg border border-white/10 bg-black/25 px-3 py-1.5 font-mono text-xs text-[#a9c4ff]">
+        <code className="mt-4 inline-flex items-center rounded-lg border border-line bg-ink/20 px-3 py-1.5 font-mono text-xs text-accent-strong">
           npm run seed
         </code>
         {loadError && (
-          <p className="mx-auto mt-4 max-w-md font-mono text-[11px] leading-relaxed text-[#ffb3b3]">
+          <p className="mx-auto mt-4 max-w-md font-mono text-[11px] leading-relaxed text-bad">
             {loadError}
           </p>
         )}
-        <p className="mt-4 text-xs text-white/35">
+        <p className="mt-4 text-xs text-faint">
           npm run dev runs the seed for you on startup.
         </p>
       </Glass>
@@ -95,30 +95,27 @@ export default function ScenarioPicker({
           <Glass
             as="article"
             key={card.id}
-            className="group flex h-full flex-col p-5 transition duration-200 hover:-translate-y-0.5 hover:border-white/[0.18] hover:bg-white/[0.075] sm:p-6"
+            className="group flex h-full flex-col p-5 transition duration-200 hover:-translate-y-0.5 hover:border-line-strong sm:p-6"
           >
-            <p
-              title={card.industry}
-              className="truncate font-mono text-[10px] uppercase tracking-[0.18em] text-white/35"
-            >
+            <p title={card.industry} className="truncate text-[12px] font-medium text-muted">
               {card.industry}
             </p>
 
-            <h3 className="mt-2.5 text-balance text-[19px] font-semibold leading-snug tracking-[-0.01em] text-white">
+            <h3 className="mt-2 min-h-[3.1rem] text-balance text-[18px] font-semibold leading-[1.28] tracking-[-0.015em] text-ink">
               {card.title}
             </h3>
-            <p className="mt-2 flex-1 text-sm leading-relaxed text-white/55">{card.oneLiner}</p>
+            <p className="mt-2 flex-1 text-[14px] leading-relaxed text-muted">{card.oneLiner}</p>
 
-            <div className="mt-4 flex flex-wrap items-center gap-1.5">
-              <Badge>
-                <family.Icon className="h-3 w-3" />
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <span className="inline-flex items-center gap-1.5 text-[12px] text-muted">
+                <family.Icon className="h-3.5 w-3.5" />
                 {family.label}
-              </Badge>
+              </span>
               {isSimulation && <Badge tone="warn">Simulation</Badge>}
             </div>
 
-            <div className="mt-4 flex items-center justify-between gap-3 border-t border-white/[0.08] pt-4">
-              <span className="inline-flex min-w-0 items-center gap-1.5 text-xs text-white/40">
+            <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-4">
+              <span className="inline-flex min-w-0 items-center gap-1.5 text-xs text-faint">
                 <Building2 className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">{card.company}</span>
               </span>
@@ -136,7 +133,7 @@ export default function ScenarioPicker({
                   </>
                 ) : (
                   <>
-                    Start this day <ArrowUpRight className="h-3.5 w-3.5" />
+                    Start this day <ArrowRight className="h-3.5 w-3.5" />
                   </>
                 )}
               </Button>

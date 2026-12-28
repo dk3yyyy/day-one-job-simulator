@@ -32,27 +32,27 @@ export default function ResultsReport({ results }: { results: Results }) {
     <main className="mx-auto w-full max-w-5xl px-5 pb-24 pt-10 sm:px-6 sm:pt-14 print:max-w-none print:p-0">
       <header>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#7aa7ff]/75">
+          <p className="text-[12px] font-medium text-accent-strong">
             Workday results
           </p>
           {finished && (
-            <span className="ml-auto font-mono text-[11px] text-white/35">{finished}</span>
+            <span className="ml-auto font-mono text-[11px] text-faint">{finished}</span>
           )}
         </div>
 
-        <h1 className="mt-3 text-[26px] font-semibold leading-tight tracking-[-0.025em] text-white sm:text-[32px]">
+        <h1 className="mt-3 text-[26px] font-semibold leading-tight tracking-[-0.025em] text-ink sm:text-[32px]">
           {results.title}
         </h1>
         {!titleNamesRoleAndCompany && (
-          <p className="mt-1.5 text-sm text-white/50">
-            {results.role} <span className="text-white/25">·</span> {results.company}
+          <p className="mt-1.5 text-sm text-muted">
+            {results.role} <span className="text-faint">·</span> {results.company}
           </p>
         )}
 
         {results.simulationNotice && (
           <div className="mt-3 flex flex-wrap items-start gap-2">
             <Badge tone="warn">Simulation</Badge>
-            <p className="max-w-3xl text-xs leading-relaxed text-white/40">
+            <p className="max-w-3xl text-xs leading-relaxed text-faint">
               {results.simulationNotice}
             </p>
           </div>
@@ -63,7 +63,7 @@ export default function ResultsReport({ results }: { results: Results }) {
             <Sparkles className="h-3 w-3" />
             {results.profileLabel}
           </Badge>
-          <p className="mt-4 text-balance text-[24px] font-medium leading-[1.18] tracking-[-0.02em] text-white sm:text-[30px]">
+          <p className="mt-4 text-balance text-[24px] font-medium leading-[1.18] tracking-[-0.02em] text-ink sm:text-[30px]">
             {results.headline}
           </p>
         </Glass>

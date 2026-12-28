@@ -42,14 +42,14 @@ export function DesktopSkeleton() {
         </div>
 
         <Glass className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          <div className="flex h-14 shrink-0 items-center justify-between border-b border-white/10 px-5">
+          <div className="flex h-14 shrink-0 items-center justify-between border-b border-line px-5">
             <Skeleton className="h-4 w-32" />
             <Skeleton className="h-3 w-24" />
           </div>
           <div className="flex min-h-0 flex-1">
-            <div className="hidden w-[264px] shrink-0 flex-col gap-2 border-r border-white/10 p-3 md:flex">
+            <div className="hidden w-[264px] shrink-0 flex-col gap-2 border-r border-line p-3 md:flex">
               {[0, 1, 2, 3].map((item) => (
-                <div key={item} className="space-y-2 rounded-xl bg-white/[0.03] p-3">
+                <div key={item} className="space-y-2 rounded-xl bg-panel-2 p-3">
                   <Skeleton className="h-3.5 w-28" />
                   <Skeleton className="h-3 w-full" />
                   <Skeleton className="h-2.5 w-16" />

@@ -6,6 +6,9 @@ export function cx(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(" ");
 }
 
+export const SURFACE_SHADOW =
+  "shadow-lift";
+
 /* ---------------------------------------------------------------- */
 
 export function Glass({
@@ -20,7 +23,8 @@ export function Glass({
   return (
     <Tag
       className={cx(
-        "rounded-2xl border border-white/10 bg-white/[0.055] backdrop-blur-xl shadow-[0_12px_40px_rgba(0,0,0,0.35)]",
+        "rounded-2xl border border-line bg-panel",
+        SURFACE_SHADOW,
         className,
       )}
     >
@@ -32,11 +36,15 @@ export function Glass({
 export function BrandMark({ compact = false }: { compact?: boolean }) {
   return (
     <span className="inline-flex items-center gap-2.5">
-      <span className="grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-[#7aa7ff] to-[#9a6bff] text-sm font-bold text-[#0a1020] shadow-[0_0_24px_rgba(122,167,255,0.45)]">
+      <span className="relative grid h-7 w-7 place-items-center rounded-[9px] bg-ink text-[13px] font-bold text-panel">
         1
+        <span
+          aria-hidden
+          className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full border-2 border-paper bg-accent"
+        />
       </span>
       {!compact && (
-        <span className="text-[15px] font-semibold tracking-tight text-white">Day One</span>
+        <span className="text-[15px] font-semibold tracking-[-0.02em] text-ink">Day One</span>
       )}
     </span>
   );
@@ -59,14 +67,14 @@ export function Button({
   const sizes: Record<ButtonSize, string> = {
     sm: "h-8 px-3 text-[13px] rounded-lg",
     md: "h-10 px-4 text-sm rounded-xl",
-    lg: "h-12 px-5 text-[15px] rounded-2xl",
+    lg: "h-11 px-5 text-[15px] rounded-xl",
   };
   const variants: Record<ButtonVariant, string> = {
     primary:
-      "bg-[#7aa7ff] text-[#071021] font-semibold hover:bg-[#93b8ff] shadow-[0_8px_28px_rgba(122,167,255,0.32)]",
-    ghost: "border border-white/12 text-white/90 hover:bg-white/[0.07]",
-    subtle: "bg-white/[0.07] text-white/90 hover:bg-white/[0.12]",
-    danger: "bg-[#ff8a8a]/15 text-[#ffb3b3] border border-[#ff8a8a]/30 hover:bg-[#ff8a8a]/25",
+      "bg-ink text-panel font-semibold hover:bg-ink-soft shadow-card",
+    ghost: "border border-line-strong bg-panel text-ink hover:bg-ink/[0.04]",
+    subtle: "bg-ink/[0.055] text-ink hover:bg-ink/[0.09]",
+    danger: "bg-bad-soft text-bad border border-bad/25 hover:bg-bad/15",
   };
   return (
     <button
@@ -96,16 +104,16 @@ export function Badge({
   className?: string;
 }) {
   const tones: Record<BadgeTone, string> = {
-    neutral: "bg-white/[0.07] text-white/75 border-white/10",
-    accent: "bg-[#7aa7ff]/15 text-[#a9c4ff] border-[#7aa7ff]/25",
-    good: "bg-[#5fe3a1]/12 text-[#8bf0c0] border-[#5fe3a1]/25",
-    warn: "bg-[#ffc86b]/12 text-[#ffd48f] border-[#ffc86b]/25",
-    bad: "bg-[#ff8a8a]/12 text-[#ffb3b3] border-[#ff8a8a]/25",
+    neutral: "bg-ink/[0.055] text-muted border-line",
+    accent: "bg-accent-soft text-accent-strong border-accent/25",
+    good: "bg-good-soft text-good border-good/25",
+    warn: "bg-warn-soft text-warn border-warn/30",
+    bad: "bg-bad-soft text-bad border-bad/25",
   };
   return (
     <span
       className={cx(
-        "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium tracking-wide",
+        "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium",
         tones[tone],
         className,
       )}
@@ -127,6 +135,22 @@ export function SignalBadge({ signal }: { signal: Signal }) {
   return <Badge tone={c.tone}>{c.label}</Badge>;
 }
 
+const TINT_GRADIENTS: Record<string, string> = {
+  amber: "linear-gradient(140deg,#c2711c,#5f2f05)",
+  teal: "linear-gradient(140deg,#128679,#0c3f3b)",
+  violet: "linear-gradient(140deg,#6d4bd8,#33207a)",
+  rose: "linear-gradient(140deg,#c53b74,#6b1238)",
+  blue: "linear-gradient(140deg,#2f6bd0,#122c66)",
+};
+
+function avatarBackground(tint?: string): string {
+  if (!tint) return "linear-gradient(140deg,#3a4250,#12151a)";
+  if (TINT_GRADIENTS[tint.toLowerCase()]) return TINT_GRADIENTS[tint.toLowerCase()];
+  // hex colours from scenario people, darkened toward the ink so light initials stay readable
+  if (/^#[0-9a-f]{3,8}$/i.test(tint)) return `linear-gradient(140deg, ${tint}, rgba(18,21,26,0.82))`;
+  return "linear-gradient(140deg,#3a4250,#12151a)";
+}
+
 export function Avatar({
   name,
   tint,
@@ -136,11 +160,11 @@ export function Avatar({
   tint?: string;
   size?: number;
 }) {
-  const background = tint || "linear-gradient(135deg,#5b8cff,#9a6bff)";
+  const background = avatarBackground(tint);
   return (
     <span
       aria-hidden
-      className="inline-grid shrink-0 place-items-center rounded-full font-semibold text-white/95"
+      className="inline-grid shrink-0 place-items-center rounded-full font-semibold text-panel"
       style={{
         width: size,
         height: size,
@@ -158,7 +182,7 @@ export function Spinner({ className }: { className?: string }) {
   return (
     <span
       className={cx(
-        "inline-block h-4 w-4 animate-spin rounded-full border-2 border-white/20 border-t-white/80",
+        "inline-block h-4 w-4 animate-spin rounded-full border-2 border-ink/15 border-t-ink/70",
         className,
       )}
       aria-hidden
@@ -167,7 +191,7 @@ export function Spinner({ className }: { className?: string }) {
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cx("animate-pulse rounded-xl bg-white/[0.06]", className)} />;
+  return <div className={cx("animate-pulse rounded-xl bg-ink/[0.07]", className)} />;
 }
 
 export function EmptyState({
@@ -181,8 +205,8 @@ export function EmptyState({
 }) {
   return (
     <div className={cx("flex h-full min-h-32 flex-col items-center justify-center gap-1.5 p-6 text-center", className)}>
-      <p className="text-sm text-white/60">{title}</p>
-      {hint && <p className="max-w-xs text-xs text-white/35">{hint}</p>}
+      <p className="text-sm text-muted">{title}</p>
+      {hint && <p className="max-w-xs text-xs text-faint">{hint}</p>}
     </div>
   );
 }
@@ -199,7 +223,7 @@ export function ErrorBanner({
   return (
     <div
       className={cx(
-        "flex items-center justify-between gap-3 rounded-xl border border-[#ff8a8a]/25 bg-[#ff8a8a]/10 px-3.5 py-2.5 text-[13px] text-[#ffd0d0]",
+        "flex items-center justify-between gap-3 rounded-xl border border-bad/25 bg-bad-soft px-3.5 py-2.5 text-[13px] text-bad",
         className,
       )}
       role="alert"
@@ -209,7 +233,7 @@ export function ErrorBanner({
         <button
           type="button"
           onClick={onRetry}
-          className="shrink-0 rounded-lg border border-white/15 px-2.5 py-1 text-xs text-white/85 hover:bg-white/10"
+          className="shrink-0 rounded-lg border border-bad/30 px-2.5 py-1 text-xs text-bad hover:bg-bad/10"
         >
           Retry
         </button>

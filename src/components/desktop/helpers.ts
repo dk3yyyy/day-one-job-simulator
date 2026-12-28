@@ -131,3 +131,14 @@ export function getSheetCellValue(sheet: SheetData, ref: string): string {
 export function completionHint(completion: TaskCompletion): string | undefined {
   return completion.type === "manual" ? undefined : completion.hint;
 }
+
+/** Currency-ish numbers in sheets read best with two decimals ("74.80", not "74.8"). */
+export function displayCell(
+  value: string | number | boolean | undefined | null,
+  label: string,
+): string {
+  if (typeof value === "number" && /amount|price|cost|revenue|budget|£/i.test(label)) {
+    return value.toFixed(2);
+  }
+  return cellText(value);
+}

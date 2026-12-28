@@ -111,7 +111,7 @@ export function DesktopClient({ sessionId }: { sessionId: string }) {
   const runAction = useCallback(
     async (action: SessionAction, options?: { silent?: boolean }): Promise<ActionOutcome> => {
       if (busyRef.current) {
-        return { ok: false, error: "Still finishing your last action — try again in a moment." };
+        return { ok: false, error: "Still finishing your last action. Try again in a moment." };
       }
       busyRef.current = true;
       epochRef.current += 1;
@@ -317,22 +317,38 @@ export function DesktopClient({ sessionId }: { sessionId: string }) {
         />
 
         <Glass className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-white/10 px-4 lg:px-5">
+          <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-line px-4 lg:px-5">
             <div className="flex min-w-0 items-center gap-2.5">
-              <ActiveIcon size={17} className="shrink-0 text-[#a9c4ff]" aria-hidden />
-              <h1 className="shrink-0 text-sm font-semibold tracking-tight text-white/95">
+              <ActiveIcon size={17} className="shrink-0 text-accent-strong" aria-hidden />
+              <h1 className="shrink-0 text-sm font-semibold tracking-tight text-ink">
                 {activeMeta.label}
               </h1>
-              <span className="hidden truncate text-xs text-[#8b93a7] sm:inline">· {context}</span>
+              <span className="hidden truncate text-xs text-muted sm:inline">· {context}</span>
             </div>
             <div className="flex shrink-0 items-center gap-3">
               {view.clues.length > 0 && (
-                <span className="hidden text-xs text-[#8b93a7] md:inline">
-                  Clues <span className="font-medium text-white/75">{cluesFound}</span> of{" "}
-                  {view.clues.length}
+                <span
+                  className="hidden items-center gap-2 text-xs text-muted md:inline-flex"
+                  title="Context found in old threads unlocks better options"
+                >
+                  <span className="flex items-center gap-1" aria-hidden>
+                    {view.clues.map((clue) => (
+                      <span
+                        key={clue.id}
+                        className={cx(
+                          "h-1.5 w-1.5 rounded-full",
+                          clue.found ? "bg-good" : "bg-ink/15",
+                        )}
+                      />
+                    ))}
+                  </span>
+                  <span>
+                    Clues <span className="font-medium text-ink-soft">{cluesFound}</span>/
+                    {view.clues.length}
+                  </span>
                 </span>
               )}
-              <span className="max-w-[160px] truncate text-[11px] text-[#8b93a7] sm:hidden">
+              <span className="max-w-[160px] truncate text-[11px] text-muted sm:hidden">
                 {context}
               </span>
             </div>
@@ -404,17 +420,17 @@ function MissingSession() {
         <div className="flex justify-center">
           <BrandMark />
         </div>
-        <h1 className="mt-5 text-xl font-semibold tracking-tight text-white">
+        <h1 className="mt-5 text-xl font-semibold tracking-tight text-ink">
           We couldn’t find that session
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-[#8b93a7]">
+        <p className="mt-2 text-sm leading-relaxed text-muted">
           This day may have been removed, or the link is out of date. Head back to the home page to
           pick a role and start a new one.
         </p>
         <Link
           href="/"
           className={cx(
-            "mt-6 inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#7aa7ff] px-4 text-sm font-semibold text-[#071021] transition-colors hover:bg-[#93b8ff]",
+            "mt-6 inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-accent px-4 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover",
             FOCUS_RING,
           )}
         >
@@ -433,7 +449,7 @@ function LoadError({ message, onRetry }: { message: string; onRetry: () => void 
         <div className="flex justify-center">
           <BrandMark />
         </div>
-        <h1 className="mt-5 text-center text-lg font-semibold tracking-tight text-white">
+        <h1 className="mt-5 text-center text-lg font-semibold tracking-tight text-ink">
           Your desktop didn’t load
         </h1>
         <ErrorBanner className="mt-4" message={message} onRetry={onRetry} />
@@ -441,7 +457,7 @@ function LoadError({ message, onRetry }: { message: string; onRetry: () => void 
           <Link
             href="/"
             className={cx(
-              "rounded-md text-xs text-[#a9c4ff] underline-offset-4 hover:underline",
+              "rounded-md text-xs text-accent-strong underline-offset-4 hover:underline",
               FOCUS_RING,
             )}
           >

@@ -26,10 +26,14 @@ export function formatMetricValue(value: number, format: MetricFormat, unit?: st
   switch (format) {
     case "currency": {
       const symbol = unit || "£";
+      const whole = Math.abs(value - Math.round(value)) < 1e-9;
       const body =
         abs >= 1000
           ? value.toLocaleString("en-GB", { maximumFractionDigits: 0 })
-          : value.toLocaleString("en-GB", { maximumFractionDigits: 2 });
+          : value.toLocaleString("en-GB", {
+              minimumFractionDigits: whole ? 0 : 2,
+              maximumFractionDigits: 2,
+            });
       return `${symbol}${body}`;
     }
     case "percent":
@@ -52,9 +56,13 @@ export function formatDelta(
   const magnitude = Math.abs(delta);
   let body: string;
   if (format === "currency") {
-    body = `${unit || "£"}${magnitude.toLocaleString("en-GB", { maximumFractionDigits: magnitude >= 100 ? 0 : 2 })}`;
+    const whole = Math.abs(magnitude - Math.round(magnitude)) < 1e-9;
+    body = `${unit || "£"}${magnitude.toLocaleString("en-GB", {
+      minimumFractionDigits: whole ? 0 : 2,
+      maximumFractionDigits: 2,
+    })}`;
   } else if (format === "percent") {
-    body = `${magnitude.toLocaleString("en-GB", { maximumFractionDigits: 1 })} pts`;
+    body = `${magnitude.toLocaleString("en-GB", { maximumFractionDigits: 1 })} ${magnitude === 1 ? "pt" : "pts"}`;
   } else {
     body = `${magnitude.toLocaleString("en-GB", { maximumFractionDigits: magnitude >= 100 ? 0 : 1 })}${unit ? ` ${unit}` : ""}`;
   }

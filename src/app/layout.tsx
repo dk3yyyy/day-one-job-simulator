@@ -1,5 +1,18 @@
 import type { Metadata } from "next";
+import { Geist_Mono, Instrument_Sans } from "next/font/google";
 import "./globals.css";
+
+const instrument = Instrument_Sans({
+  subsets: ["latin"],
+  variable: "--font-instrument",
+  display: "swap",
+});
+
+const mono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Day One — the job simulator for AI-native freshers",
@@ -9,7 +22,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="en" className={`h-full antialiased ${instrument.variable} ${mono.variable}`}>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

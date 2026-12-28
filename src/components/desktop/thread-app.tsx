@@ -80,7 +80,7 @@ export function ThreadApp({
   return (
     <div className="flex min-h-0 flex-1 flex-col md:flex-row">
       {/* Thread list */}
-      <div className="flex shrink-0 gap-2 overflow-x-auto border-b border-white/10 p-2 md:w-[252px] md:flex-col md:overflow-x-hidden md:overflow-y-auto md:border-b-0 md:border-r lg:w-[284px]">
+      <div className="flex shrink-0 gap-2 overflow-x-auto border-b border-line p-2 md:w-[252px] md:flex-col md:overflow-x-hidden md:overflow-y-auto md:border-b-0 md:border-r lg:w-[284px]">
         {threads.map((thread) => {
           const isSelected = selected?.id === thread.id;
           const last = thread.messages[thread.messages.length - 1];
@@ -100,8 +100,8 @@ export function ThreadApp({
               className={cx(
                 "flex w-full min-w-[230px] shrink-0 flex-col gap-1.5 rounded-xl border p-3 text-left transition-colors md:min-w-0",
                 isSelected
-                  ? "border-[#7aa7ff]/30 bg-[#7aa7ff]/[0.1]"
-                  : "border-transparent hover:bg-white/[0.05]",
+                  ? "border-l-2 border-l-accent border-y border-r border-line-strong bg-panel shadow-card"
+                  : "border-transparent hover:bg-ink/[0.04]",
                 FOCUS_RING,
               )}
             >
@@ -110,30 +110,30 @@ export function ThreadApp({
                 <span
                   className={cx(
                     "min-w-0 flex-1 truncate text-[13px]",
-                    isSelected || thread.unreadCount > 0 ? "font-semibold text-white" : "font-medium text-white/80",
+                    isSelected || thread.unreadCount > 0 ? "font-semibold text-ink" : "font-medium text-ink",
                   )}
                 >
                   {thread.title}
                 </span>
-                <span className="shrink-0 text-[10px] tabular-nums text-[#8b93a7]">
+                <span className="shrink-0 text-[11px] tabular-nums text-muted">
                   {last?.timeLabel ?? formatClock(thread.lastAt)}
                 </span>
               </span>
               {channel === "email" && (
-                <span className="w-full truncate text-[11px] text-white/50">From {senderName}</span>
+                <span className="w-full truncate text-[11px] text-muted">From {senderName}</span>
               )}
-              <span className="line-clamp-2 w-full text-[11.5px] leading-snug text-[#8b93a7]">
+              <span className="line-clamp-2 w-full text-[11.5px] leading-snug text-muted">
                 {last ? last.text : "No messages yet"}
               </span>
               <span className="flex w-full flex-wrap items-center gap-1.5">
                 {thread.unreadCount > 0 && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#7aa7ff]/15 px-2 py-0.5 text-[10px] font-semibold text-[#a9c4ff]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#7aa7ff]" aria-hidden />
+                  <span className="inline-flex items-center gap-1 rounded-full bg-accent/15 px-2 py-0.5 text-[12px] font-semibold text-accent-strong">
+                    <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />
                     {thread.unreadCount} new
                   </span>
                 )}
                 {pending > 0 && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[#ffc86b]/25 bg-[#ffc86b]/[0.12] px-2 py-0.5 text-[10px] font-semibold text-[#ffd48f]">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-warn/30 bg-warn-fill/15 px-2 py-0.5 text-[12px] font-semibold text-warn">
                     {pending} decision{pending === 1 ? "" : "s"}
                   </span>
                 )}
@@ -147,11 +147,11 @@ export function ThreadApp({
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         {selected ? (
           <>
-            <div className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-white/10 px-4">
+            <div className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-line px-4">
               <div className="min-w-0">
-                <p className="truncate text-[13px] font-medium text-white/90">{selected.title}</p>
+                <p className="truncate text-[13px] font-medium text-ink">{selected.title}</p>
                 {(selected.subtitle || channel === "email") && (
-                  <p className="truncate text-[11px] text-[#8b93a7]">
+                  <p className="truncate text-[11px] text-muted">
                     {selected.subtitle ?? "Email thread"}
                   </p>
                 )}
@@ -183,19 +183,19 @@ export function ThreadApp({
                     <div key={message.id} className="flex gap-3">
                       <Avatar name={senderName} tint={colleague?.tint} size={32} />
                       <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#8b93a7]">
-                          <span className="font-medium text-white/85">{senderName}</span>
-                          {isManager && <Badge tone="accent">Manager</Badge>}
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+                          <span className="font-medium text-ink">{senderName}</span>
+                          {isManager && <Badge tone="neutral">Manager</Badge>}
                           <span>{message.timeLabel}</span>
-                          {message.unread && <span className="text-[#a9c4ff]">New</span>}
-                          {clueNoted && <span className="text-[#8bf0c0]">Context noted</span>}
+                          {message.unread && <span className="text-accent-strong">New</span>}
+                          {clueNoted && <span className="text-good">Context noted</span>}
                         </div>
                         <div
                           className={cx(
                             "mt-1.5 max-w-[660px] whitespace-pre-wrap rounded-2xl rounded-tl-md border px-4 py-2.5 text-sm leading-relaxed",
                             message.unread
-                              ? "border-[#7aa7ff]/25 bg-[#7aa7ff]/[0.07] text-white/90"
-                              : "border-white/10 bg-white/[0.05] text-white/85",
+                              ? "border-accent/30 bg-accent/[0.07] text-ink"
+                              : "border-line bg-panel-2 text-ink",
                           )}
                         >
                           {message.text}
@@ -217,31 +217,31 @@ export function ThreadApp({
                   <article
                     key={message.id}
                     className={cx(
-                      "max-w-[780px] rounded-2xl border p-4",
+                      "max-w-[780px] rounded-2xl border p-5",
                       message.unread
-                        ? "border-[#7aa7ff]/25 bg-[#7aa7ff]/[0.06]"
-                        : "border-white/10 bg-white/[0.04]",
+                        ? "border-line-strong border-l-2 border-l-accent bg-panel"
+                        : "border-line bg-panel-2",
                     )}
                   >
                     <header className="flex items-start gap-3">
                       <Avatar name={senderName} tint={colleague?.tint} size={32} />
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                          <p className="truncate text-[13px] font-medium text-white/90">{senderName}</p>
-                          {isManager && <Badge tone="accent">Manager</Badge>}
+                          <p className="truncate text-[13px] font-medium text-ink">{senderName}</p>
+                          {isManager && <Badge tone="neutral">Manager</Badge>}
                         </div>
-                        <p className="truncate text-[11px] text-[#8b93a7]">
+                        <p className="truncate text-[12px] text-muted">
                           {message.from !== senderName ? `${message.from} · ` : ""}
                           {message.timeLabel}
                         </p>
                       </div>
                       {message.unread && <Badge tone="accent">New</Badge>}
                     </header>
-                    <div className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-white/85">
+                    <div className="mt-3 whitespace-pre-wrap text-[15px] leading-[1.7] text-ink">
                       {message.text}
                     </div>
                     {clueNoted && (
-                      <p className="mt-2 text-[11px] font-medium text-[#8bf0c0]">Context noted</p>
+                      <p className="mt-2 text-[11px] font-medium text-good">Context noted</p>
                     )}
                     {message.choice && (
                       <ChoiceBlock className="mt-4" choice={message.choice} busy={busy} onAnswer={onAnswer} />

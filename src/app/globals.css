@@ -1,60 +1,94 @@
+/* Hallmark · shape: app screen · macrostructure: workbench · genre: modern-minimal (inferred) · tone: dry, workmanlike · anchor hue: 14 · posture: restrained · nav: top bar, brand mark and one status pill · footer: compact colophon, brand mark left, notes right · hero: Settled, type left against the desk preview · redesign: full */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: E, the dock and the sheet carry utility text before ornament */
+
 @import "tailwindcss";
 
+
 :root {
-  --background: #070b14;
-  --foreground: #eef2fb;
-  --panel: rgba(255, 255, 255, 0.055);
-  --panel-strong: rgba(255, 255, 255, 0.09);
-  --line: rgba(255, 255, 255, 0.1);
-  --line-strong: rgba(255, 255, 255, 0.18);
-  --muted: #8b93a7;
-  --accent: #7aa7ff;
-  --accent-soft: rgba(122, 167, 255, 0.16);
-  --good: #5fe3a1;
-  --warn: #ffc86b;
-  --bad: #ff8a8a;
+  --paper: #f1f2f0;
+  --panel: #fdfdfc;
+  --panel-2: #f5f6f4;
+  --panel-3: #e9ebe9;
+  --ink: #12151a;
+  --ink-soft: #333a44;
+  --muted: #5c6470;
+  --faint: #676e79;
+  --field: #868c96;
+  --line: rgba(18, 21, 26, 0.1);
+  --line-strong: rgba(18, 21, 26, 0.18);
+  --accent: #d23417;
+  --accent-strong: #9b2710;
+  --accent-hover: #b82c13;
+  --accent-ink: #fffdfa;
+  --accent-soft: rgba(210, 52, 23, 0.1);
+  --good: #0c7a46;
+  --good-soft: rgba(12, 122, 70, 0.1);
+  --warn: #96590a;
+  --warn-fill: #f0a93b;
+  --warn-soft: rgba(240, 169, 59, 0.18);
+  --bad: #b3261e;
+  --bad-soft: rgba(179, 38, 30, 0.09);
+  --selection: rgba(210, 52, 23, 0.2);
+  --scroll: rgba(18, 21, 26, 0.22);
+  --elev-card: 0 1px 2px rgba(18, 21, 26, 0.04);
+  --elev-lift: 0 2px 4px rgba(18, 21, 26, 0.04), 0 32px 64px -32px rgba(18, 21, 26, 0.35);
+  --elev-pop: 0 18px 50px -20px rgba(18, 21, 26, 0.4);
+  --elev-accent: 0 12px 24px -12px rgba(210, 52, 23, 0.55);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-paper: var(--paper);
   --color-panel: var(--panel);
-  --color-panel-strong: var(--panel-strong);
+  --color-panel-2: var(--panel-2);
+  --color-panel-3: var(--panel-3);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-field: var(--field);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
-  --color-muted: var(--muted);
   --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
   --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
   --color-warn: var(--warn);
+  --color-warn-fill: var(--warn-fill);
+  --color-warn-soft: var(--warn-soft);
   --color-bad: var(--bad);
-  --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Text",
-    "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas,
-    "Liberation Mono", monospace;
+  --color-bad-soft: var(--bad-soft);
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  --shadow-card: var(--elev-card);
+  --shadow-lift: var(--elev-lift);
+  --shadow-pop: var(--elev-pop);
+  --shadow-accent: var(--elev-accent);
 }
 
 html,
 body {
-  background-color: var(--background);
-  color: var(--foreground);
+  background-color: var(--paper);
+  color: var(--ink);
   font-family: var(--font-sans);
-}
-
-body {
-  background-image:
-    radial-gradient(900px 520px at 12% -10%, rgba(88, 130, 255, 0.22), transparent 60%),
-    radial-gradient(800px 460px at 88% 8%, rgba(56, 189, 248, 0.12), transparent 55%),
-    radial-gradient(900px 620px at 60% 110%, rgba(147, 96, 255, 0.14), transparent 60%);
-  background-attachment: fixed;
+  overflow-x: clip;
 }
 
 ::selection {
-  background: rgba(122, 167, 255, 0.35);
+  background: var(--selection);
 }
 
-/* thin scrollbars inside the desktop windows */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+  scrollbar-color: var(--scroll) transparent;
+}
+
+@media print {
+  html,
+  body {
+    background: var(--panel);
+  }
 }

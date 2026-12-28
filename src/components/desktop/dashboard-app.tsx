@@ -8,34 +8,46 @@ import type { MetricView, SessionView } from "@/lib/types";
 function MetricCard({ metric }: { metric: MetricView }) {
   const delta = formatDelta(metric.delta, metric.format, metric.unit, metric.higherIsBetter);
   const tone =
-    delta.good === null ? "text-[#8b93a7]" : delta.good ? "text-[#5fe3a1]" : "text-[#ff8a8a]";
+    delta.good === null ? "text-muted" : delta.good ? "text-good" : "text-bad";
   const DeltaIcon = metric.delta === 0 ? Minus : metric.delta > 0 ? ArrowUpRight : ArrowDownRight;
   const baselineLabel = formatMetricValue(metric.baseline, metric.format, metric.unit);
+  const changed = metric.delta !== 0;
 
   return (
-    <article className="flex min-w-0 flex-col rounded-2xl border border-white/10 bg-white/[0.045] p-4">
-      <p
-        className="truncate text-[11px] font-medium uppercase tracking-[0.14em] text-[#8b93a7]"
-        title={metric.label}
-      >
+    <article className="flex min-w-0 flex-col rounded-2xl border border-line bg-panel p-4 shadow-card">
+      <p className="truncate text-[13px] font-medium text-muted" title={metric.label}>
         {metric.label}
       </p>
       <p
-        className="mt-2 break-words text-2xl font-semibold leading-none tracking-tight text-white tabular-nums lg:text-[28px]"
+        className="mt-2.5 break-words font-mono text-[26px] font-medium leading-none tracking-[-0.02em] text-ink tabular-nums"
         title={formatMetricValue(metric.value, metric.format, metric.unit)}
       >
         {formatMetricValue(metric.value, metric.format, metric.unit)}
       </p>
       <p
-        className={cx("mt-2.5 flex flex-wrap items-center gap-1 text-xs font-medium tabular-nums", tone)}
+        className={cx(
+          "mt-3 flex flex-wrap items-center gap-1.5 text-[12px] tabular-nums",
+          changed ? tone : "text-muted",
+        )}
         title={`Baseline at 09:00: ${baselineLabel}`}
       >
-        <DeltaIcon size={13} aria-hidden />
-        <span>{delta.text}</span>
-        <span className="font-normal text-[#8b93a7]">vs 09:00 baseline</span>
+        {changed ? (
+          <span
+            className={cx(
+              "inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[11px] font-semibold",
+              delta.good === null ? "bg-panel-2" : delta.good ? "bg-good-soft" : "bg-bad-soft",
+            )}
+          >
+            <DeltaIcon size={12} aria-hidden />
+            {delta.text}
+          </span>
+        ) : (
+          <span className="text-[11px] font-medium">No change yet</span>
+        )}
+        <span className="font-normal text-muted">since 09:00</span>
       </p>
       {metric.hint && (
-        <p className="mt-2 text-xs leading-relaxed text-[#8b93a7]/85">{metric.hint}</p>
+        <p className="mt-2.5 text-[12px] leading-relaxed text-muted">{metric.hint}</p>
       )}
     </article>
   );
