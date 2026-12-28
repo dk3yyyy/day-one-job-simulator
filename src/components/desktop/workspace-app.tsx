@@ -151,7 +151,7 @@ function SheetPanel({
           <TaskBar
             key={task.id}
             title={task.title}
-            hint={completionHint(completion)}
+            hint={task.lastError ? completionHint(completion) : undefined}
             actionLabel="Check & submit"
             submitting={submittingId === task.id}
             buttonDisabled={busy || submittingId !== null}
@@ -286,7 +286,7 @@ function CodePanel({
           <TaskBar
             key={task.id}
             title={task.title}
-            hint={completionHint(completion)}
+            hint={task.lastError ? completionHint(completion) : undefined}
             actionLabel="Run check & submit"
             submitting={submittingId === task.id}
             buttonDisabled={busy || submittingId !== null}
@@ -355,7 +355,11 @@ function CrmPanel({
       </div>
 
       {tasks.map((task) => (
-        <TaskBar key={task.id} title={task.title} hint={completionHint(task.completion)} />
+        <TaskBar
+          key={task.id}
+          title={task.title}
+          hint={task.lastError ? completionHint(task.completion) : undefined}
+        />
       ))}
 
       <div className="overflow-x-auto rounded-xl border border-line">

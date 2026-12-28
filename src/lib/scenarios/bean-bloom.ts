@@ -1012,7 +1012,7 @@ export const beanBloomScenario: ScenarioDef = {
         "Finance closes this morning's refund position at 11:30. Add up the requests on the Refund requests sheet that fall inside your sign-off limit and put the total in the TOTAL row ('Refunds I can approve myself').",
       priority: "high",
       arrivedAt: 0,
-      dueAt: 120,
+      dueAt: 150,
       tool: "spreadsheet",
       completion: {
         type: "spreadsheet-cell",

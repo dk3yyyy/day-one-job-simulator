@@ -54,21 +54,12 @@ const KIND: Record<TimelineEntry["kind"], { label: string; Icon: LucideIcon; dot
 const GHOST_BTN_SM =
   "whitespace-nowrap inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-line-strong px-2.5 text-xs text-ink transition-colors hover:bg-ink/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60";
 
-function prettyJson(raw: string): string {
-  if (!raw) return "";
-  try {
-    return JSON.stringify(JSON.parse(raw), null, 2);
-  } catch {
-    return raw;
-  }
-}
-
 export default function RecruiterView({ results }: { results: Results }) {
   const [open, setOpen] = useState(false);
   const { state, copy } = useCopy();
 
   const ordered = [...results.timeline].sort((a, b) => a.at - b.at);
-  const pretty = prettyJson(results.recruiterSummary);
+  const summaryText = results.recruiterSummary;
 
   return (
     <section aria-labelledby="recruiter-title" className="border-t border-line pt-10">
@@ -174,7 +165,7 @@ export default function RecruiterView({ results }: { results: Results }) {
         </ol>
       )}
 
-      {/* Collapsible JSON for the screen; a flat block takes its place in print. */}
+      {/* Collapsible summary text for the screen; a flat block takes its place in print. */}
       <div className="mt-10 print:hidden">
         <details
           open={open}
@@ -186,7 +177,7 @@ export default function RecruiterView({ results }: { results: Results }) {
               <FileText className="h-4 w-4 text-faint" />
               Recruiter summary
               <span className="text-[12px] text-faint">
-                JSON
+                text
               </span>
             </span>
             <ChevronDown
@@ -199,7 +190,7 @@ export default function RecruiterView({ results }: { results: Results }) {
           <div className="border-t border-line p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs text-faint">
-                Deterministic export of this workday. The copy button copies the raw payload.
+                Deterministic plain-text export of this workday. The copy button copies it exactly.
               </p>
               <button
                 type="button"
@@ -214,13 +205,13 @@ export default function RecruiterView({ results }: { results: Results }) {
                   <>Copy failed</>
                 ) : (
                   <>
-                    <Copy className="h-3.5 w-3.5" /> Copy JSON
+                    <Copy className="h-3.5 w-3.5" /> Copy summary
                   </>
                 )}
               </button>
             </div>
-            <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-xl border border-line bg-ink/20 p-3.5 font-mono text-[11px] leading-relaxed text-muted">
-              {pretty}
+            <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-xl border border-line bg-panel p-3.5 font-mono text-[11px] leading-relaxed text-ink-soft">
+              {summaryText}
             </pre>
           </div>
         </details>
@@ -235,9 +226,9 @@ export default function RecruiterView({ results }: { results: Results }) {
       </span>
 
       <div className="hidden print:mt-6 print:block">
-        <p className="text-xs font-medium">Recruiter summary (JSON)</p>
+        <p className="text-xs font-medium">Recruiter summary (text)</p>
         <pre className="mt-2 whitespace-pre-wrap break-words font-mono text-[12px] leading-relaxed">
-          {pretty}
+          {summaryText}
         </pre>
       </div>
     </section>

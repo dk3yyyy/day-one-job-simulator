@@ -536,6 +536,6 @@ export interface Results {
   summary: string[];
   /** Short label describing the decision profile, e.g. "Evidence-first". */
   profileLabel: string;
-  /** Deterministic JSON the recruiter view can copy or export. */
+  /** Deterministic plain-text summary the recruiter view can copy or export. */
   recruiterSummary: string;
 }

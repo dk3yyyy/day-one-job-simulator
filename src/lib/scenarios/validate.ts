@@ -31,8 +31,55 @@ function reportDuplicates(problems: string[], label: string, ids: string[]): voi
   }
 }
 
+const UNSAFE_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+const isUnsafeKey = (value: unknown): boolean => typeof value === "string" && UNSAFE_KEYS.has(value);
+const SIGNALS = new Set(["strong", "sound", "weak", "risky"]);
+const FORMATS = new Set(["currency", "number", "percent", "score"]);
+
 export function validateScenario(s: ScenarioDef): string[] {
   const problems: string[] = [];
+
+  /* --------------------------- top level --------------------------- */
+
+  if (typeof s.id !== "string" || !/^[a-z0-9][a-z0-9-]*$/i.test(s.id) || isUnsafeKey(s.id)) {
+    problems.push("Scenario id must be a plain slug.");
+  }
+  if (typeof s.workdayMinutes !== "number" || !Number.isFinite(s.workdayMinutes) || s.workdayMinutes <= 0) {
+    problems.push("Scenario needs a positive, finite workdayMinutes.");
+  }
+  if (typeof s.title !== "string" || s.title.trim().length === 0) {
+    problems.push("Scenario has no title.");
+  }
+  if (typeof s.role !== "string" || s.role.trim().length === 0) {
+    problems.push("Scenario has no role.");
+  }
+  if (!s.company || typeof s.company.name !== "string" || s.company.name.trim().length === 0) {
+    problems.push("Scenario has no company name.");
+  }
+  if (isUnsafeKey(s.id)) {
+    problems.push(`Scenario id "${s.id}" is a reserved key.`);
+  }
+
+  /* ------------------------- tool key safety ------------------------ */
+
+  for (const sheet of s.tools.sheets) {
+    if (isUnsafeKey(sheet.id)) problems.push(`Sheet id "${sheet.id}" is a reserved key.`);
+    for (const cell of sheet.editableCells ?? []) {
+      if (isUnsafeKey(cell)) problems.push(`Sheet "${sheet.id}" has a reserved cell "${cell}".`);
+    }
+  }
+  for (const file of s.tools.files) {
+    if (isUnsafeKey(file.id)) problems.push(`File id "${file.id}" is a reserved key.`);
+  }
+  for (const collection of s.tools.crm) {
+    if (isUnsafeKey(collection.id)) problems.push(`CRM collection id "${collection.id}" is a reserved key.`);
+    for (const field of collection.fields) {
+      if (isUnsafeKey(field.key)) problems.push(`CRM "${collection.id}" has a reserved field "${field.key}".`);
+    }
+    for (const record of collection.records) {
+      if (isUnsafeKey(record.id)) problems.push(`CRM "${collection.id}" has a reserved record "${record.id}".`);
+    }
+  }
 
   /* ---------------------------- ids ---------------------------- */
 
@@ -92,7 +139,25 @@ export function validateScenario(s: ScenarioDef): string[] {
     totalChoices += 1;
     const choice = message.choice;
 
+    if (Number.isFinite(message.at) && Number.isFinite(s.workdayMinutes) && message.at >= s.workdayMinutes) {
+      problems.push(
+        `Choice "${choice.id}" arrives at ${message.at}, which is not before the workday ends.`,
+      );
+    }
+    if (!choice.unanswered || !Array.isArray(choice.unanswered.effects)) {
+      problems.push(`Choice "${choice.id}" has no unanswered outcome.`);
+    }
+
     for (const option of choice.options) {
+      if (!SIGNALS.has(option.signal)) {
+        problems.push(`Option "${option.id}" has an unknown signal "${String(option.signal)}".`);
+      }
+      if (
+        option.costMin !== undefined &&
+        (typeof option.costMin !== "number" || !Number.isFinite(option.costMin) || option.costMin < 0)
+      ) {
+        problems.push(`Option "${option.id}" has an invalid costMin.`);
+      }
       if (option.signal === "strong") strongOptions += 1;
       if (option.signal === "weak" || option.signal === "risky") weakOrRiskyOptions += 1;
 
@@ -169,10 +234,15 @@ export function validateScenario(s: ScenarioDef): string[] {
 
     if (!Number.isFinite(task.arrivedAt)) {
       problems.push(`Task "${task.id}" has a non-finite arrivedAt.`);
+    } else if (Number.isFinite(s.workdayMinutes) && task.arrivedAt >= s.workdayMinutes) {
+      problems.push(`Task "${task.id}" arrives at ${task.arrivedAt}, after the workday ends.`);
     }
 
     switch (completion.type) {
       case "spreadsheet-cell":
+        if (isUnsafeKey(completion.cell)) {
+          problems.push(`Task "${task.id}" targets a reserved cell "${completion.cell}".`);
+        }
         if (!sheetIds.has(completion.sheetId)) {
           problems.push(
             `Task "${task.id}" targets unknown sheet "${completion.sheetId}".`,
@@ -223,6 +293,9 @@ export function validateScenario(s: ScenarioDef): string[] {
   for (const metric of s.metrics) {
     if (!Number.isFinite(metric.value)) {
       problems.push(`Metric "${metric.id}" has a non-finite baseline value.`);
+    }
+    if (!FORMATS.has(metric.format)) {
+      problems.push(`Metric "${metric.id}" has an unknown format "${String(metric.format)}".`);
     }
   }
 

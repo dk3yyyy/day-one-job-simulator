@@ -118,7 +118,7 @@ export default function CustomBuilder({ initialGenerator }: { initialGenerator: 
           <div className="mt-4">
             <label htmlFor="custom-note" className="text-xs font-medium text-muted">
               Extra context{" "}
-              <span className="font-normal text-faint">· optional</span>
+              <span className="font-normal text-faint">(optional, used when an AI model is connected)</span>
             </label>
             <input
               id="custom-note"

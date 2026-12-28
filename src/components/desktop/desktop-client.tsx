@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Info } from "lucide-react";
 import { getSession, sendAction, type ActionResponse } from "@/lib/client";
 import type { SessionAction, SessionView, TaskInput, TaskView } from "@/lib/types";
 import { BrandMark, ErrorBanner, Glass, cx } from "@/components/ui";
@@ -48,6 +48,7 @@ export function DesktopClient({ sessionId }: { sessionId: string }) {
     email: null,
   });
   const [actionError, setActionError] = useState<string | null>(null);
+  const [briefDismissed, setBriefDismissed] = useState(false);
 
   /* ---- Desktop UI state ---- */
   const [activeApp, setActiveApp] = useState<AppId>("chat");
@@ -325,7 +326,30 @@ export function DesktopClient({ sessionId }: { sessionId: string }) {
     <div className="flex h-dvh min-h-[600px] flex-col gap-3 p-3 sm:p-4">
       <TopBar view={view} busy={busy} onEndDay={handleEndDay} onNeedsYou={handleNeedsYou} />
 
-      <div className="flex min-h-0 flex-1 gap-3">
+      {view.clock === 0 && !briefDismissed && (
+        <div className="flex items-start gap-3 rounded-2xl border border-line bg-panel px-4 py-3 shadow-card">
+          <Info size={15} className="mt-0.5 shrink-0 text-accent-strong" aria-hidden />
+          <p className="min-w-0 flex-1 text-[13px] leading-relaxed text-ink-soft">
+            {view.scenario.brief}{" "}
+            <span className="text-muted">
+              Press Advance to move the clock
+              {view.nextEventLabel ? ` to ${view.nextEventLabel}` : ""}.
+            </span>
+          </p>
+          <button
+            type="button"
+            onClick={() => setBriefDismissed(true)}
+            className={cx(
+              "shrink-0 rounded-lg border border-line-strong px-2.5 py-1 text-[12px] font-medium text-ink-soft transition-colors hover:bg-ink/[0.05]",
+              FOCUS_RING,
+            )}
+          >
+            Got it
+          </button>
+        </div>
+      )}
+
+      <main className="flex min-h-0 flex-1 gap-3">
         <Dock
           view={view}
           activeApp={activeApp}
@@ -345,26 +369,51 @@ export function DesktopClient({ sessionId }: { sessionId: string }) {
             </div>
             <div className="flex shrink-0 items-center gap-3">
               {view.clues.length > 0 && (
-                <span
-                  className="hidden items-center gap-2 text-xs text-muted md:inline-flex"
-                  title="Context found in old threads unlocks better options"
-                >
-                  <span className="flex items-center gap-1" aria-hidden>
-                    {view.clues.map((clue) => (
-                      <span
-                        key={clue.id}
-                        className={cx(
-                          "h-1.5 w-1.5 rounded-full",
-                          clue.found ? "bg-good" : "bg-ink/15",
-                        )}
-                      />
-                    ))}
-                  </span>
-                  <span>
-                    Clues <span className="font-medium text-ink-soft">{cluesFound}</span>/
-                    {view.clues.length}
-                  </span>
-                </span>
+                <details className="relative hidden md:block">
+                  <summary
+                    className={cx(
+                      "flex cursor-pointer list-none items-center gap-2 rounded-lg px-2 py-1 text-xs text-muted transition-colors hover:bg-ink/[0.05] [&::-webkit-details-marker]:hidden",
+                      FOCUS_RING,
+                    )}
+                  >
+                    <span className="flex items-center gap-1" aria-hidden>
+                      {view.clues.map((clue) => (
+                        <span
+                          key={clue.id}
+                          className={cx(
+                            "h-1.5 w-1.5 rounded-full",
+                            clue.found ? "bg-good" : "bg-ink/15",
+                          )}
+                        />
+                      ))}
+                    </span>
+                    <span>
+                      Clues <span className="font-medium text-ink-soft">{cluesFound}</span>/
+                      {view.clues.length}
+                    </span>
+                  </summary>
+                  <div className="absolute right-0 top-full z-30 mt-2 w-80 rounded-2xl border border-line-strong bg-panel p-3.5 shadow-pop">
+                    <p className="text-[12px] font-medium text-ink">Context you can use</p>
+                    <p className="mt-1 text-[12px] leading-relaxed text-muted">
+                      Reading old threads adds extra responses to some decisions.
+                    </p>
+                    <ul className="mt-3 space-y-2.5">
+                      {view.clues.map((clue) => (
+                        <li key={clue.id}>
+                          <p
+                            className={cx(
+                              "text-[13px] font-medium leading-snug",
+                              clue.found ? "text-ink" : "text-muted",
+                            )}
+                          >
+                            {clue.found ? clue.label : "Not found yet"}
+                          </p>
+                          <p className="text-[12px] leading-snug text-muted">{clue.where}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </details>
               )}
               <span className="max-w-[160px] truncate text-[11px] text-muted sm:hidden">
                 {context}
@@ -426,7 +475,7 @@ export function DesktopClient({ sessionId }: { sessionId: string }) {
             {activeApp === "dashboard" && <DashboardApp view={view} />}
           </div>
         </Glass>
-      </div>
+      </main>
     </div>
   );
 }

@@ -94,5 +94,5 @@ and the generated template, and the provider fallback boundary.
 
 - No auth, accounts, cohorts or recruiter dashboard — results are a shareable local URL (`/results/<sessionId>`).
 - Decisions are multiple choice (no free-text chat) so outcomes stay deterministic.
-- The desktop metaphor targets laptops (≥1024 px); narrower screens stack.
+- The desktop metaphor targets laptops (≥1024 px). Below that it still works but is cramped: the dock keeps its width and wide sheets scroll sideways.
 - Signals describe the simulated day only; they are not a prediction of job performance.

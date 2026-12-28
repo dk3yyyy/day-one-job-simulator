@@ -1,9 +1,16 @@
-import { formatClock } from "@/lib/format";
-import type { DecisionRecord } from "@/lib/types";
+import { formatClock, formatDelta } from "@/lib/format";
+import type { DecisionRecord, ResultMetric } from "@/lib/types";
 import { Glass, SignalBadge, cx } from "@/components/ui";
 
-export default function DecisionsSection({ decisions }: { decisions: DecisionRecord[] }) {
+export default function DecisionsSection({
+  decisions,
+  metrics,
+}: {
+  decisions: DecisionRecord[];
+  metrics: ResultMetric[];
+}) {
   const ordered = [...decisions].sort((a, b) => a.at - b.at);
+  const metricById = new Map(metrics.map((metric) => [metric.id, metric]));
 
   return (
     <section aria-labelledby="calls-title">
@@ -72,6 +79,39 @@ export default function DecisionsSection({ decisions }: { decisions: DecisionRec
                 <p className="mt-3 text-sm leading-relaxed text-muted">
                   {decision.feedback}
                 </p>
+
+                {decision.effects.length > 0 && (
+                  <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Metrics this call moved">
+                    {decision.effects.map((effect, index) => {
+                      const metric = metricById.get(effect.metricId);
+                      if (!metric) return null;
+                      const delta = formatDelta(
+                        effect.delta,
+                        metric.format,
+                        metric.unit,
+                        metric.higherIsBetter,
+                      );
+                      return (
+                        <li
+                          key={`${effect.metricId}-${index}`}
+                          className="max-w-full rounded-lg border border-line bg-panel-2 px-2.5 py-1 text-[12px] leading-snug text-muted"
+                        >
+                          <span className="font-medium text-ink-soft">{metric.label}</span>{" "}
+                          <span
+                            className={cx(
+                              "font-mono tabular-nums",
+                              delta.good === true && "text-good",
+                              delta.good === false && "text-bad",
+                            )}
+                          >
+                            {delta.text}
+                          </span>
+                          {effect.note && <span> {effect.note}</span>}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
               </Glass>
             );
           })}

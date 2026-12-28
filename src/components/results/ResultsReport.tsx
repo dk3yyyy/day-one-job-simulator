@@ -72,7 +72,7 @@ export default function ResultsReport({ results }: { results: Results }) {
       <div className="mt-12 space-y-14 sm:mt-14">
         <BusinessImpact metrics={results.metrics} />
         <StatsRow stats={results.stats} />
-        <DecisionsSection decisions={results.decisions} />
+        <DecisionsSection decisions={results.decisions} metrics={results.metrics} />
         <RecruiterView results={results} />
       </div>
     </main>

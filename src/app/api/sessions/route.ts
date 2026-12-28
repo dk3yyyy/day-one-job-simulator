@@ -3,9 +3,12 @@ import { getScenario, insertSession } from "@/lib/db/repo";
 import { createSession } from "@/lib/engine";
 
 export async function POST(request: Request) {
-  const parsed = await readJson<{ scenarioId?: string }>(request);
+  const parsed = await readJson<{ scenarioId?: unknown }>(request);
   if (!parsed.ok) return fail("Send JSON with scenarioId.");
-  const scenarioId = (parsed.body.scenarioId || "").trim();
+  if (typeof parsed.body.scenarioId !== "string") {
+    return fail("scenarioId must be text.");
+  }
+  const scenarioId = parsed.body.scenarioId.trim();
   if (!scenarioId) return fail("scenarioId is required.");
   try {
     const scenario = getScenario(scenarioId);

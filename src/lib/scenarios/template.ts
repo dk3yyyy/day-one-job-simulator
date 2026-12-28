@@ -3170,8 +3170,8 @@ export function buildTemplateScenario(brief: ScenarioBrief): ScenarioDef {
     roleFamily: family,
     company: {
       name: company,
-      oneLiner: `${company} is a fictional ${beat.industry.toLowerCase()} company — ${beat.tagline}.`,
-      industry: beat.industry,
+      oneLiner: `${company}, a fictional company set up for this simulated workday.`,
+      industry: "Simulated company",
       isReal: false,
       size: "Simulated",
     },

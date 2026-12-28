@@ -118,6 +118,10 @@ export class LlmScenarioGenerator implements ScenarioGenerator {
         throw new Error("LLM JSON is missing required fields");
       }
       parsed.origin = "custom";
+      // Never trust a model-supplied id: it is a storage key and could collide with a bundled seed.
+      parsed.id = `custom-${hashString(
+        `${brief.role.trim()}|${brief.company.trim()}`.toLowerCase(),
+      ).toString(36)}`;
       const problems = validateScenario(parsed);
       if (problems.length > 0) {
         throw new Error(`LLM scenario invalid: ${problems.slice(0, 3).join("; ")}`);

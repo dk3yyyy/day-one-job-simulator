@@ -18,6 +18,7 @@ export function TopBar({ view, busy, onEndDay, onNeedsYou }: TopBarProps) {
   const [ending, setEnding] = useState(false);
   const [endError, setEndError] = useState<string | null>(null);
   const confirmRef = useRef<HTMLDivElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!confirming) return;
@@ -38,6 +39,12 @@ export function TopBar({ view, busy, onEndDay, onNeedsYou }: TopBarProps) {
     };
   }, [confirming]);
 
+  useEffect(() => {
+    if (!confirming) return;
+    dialogRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
+  }, [confirming]);
+
+  const unreadCount = view.threads.reduce((total, thread) => total + thread.unreadCount, 0);
   const workdayMinutes = Math.max(1, view.scenario.workdayMinutes);
   const progress = Math.min(100, Math.max(0, (view.clock / workdayMinutes) * 100));
 
@@ -60,6 +67,9 @@ export function TopBar({ view, busy, onEndDay, onNeedsYou }: TopBarProps) {
 
   return (
     <Glass as="header" className="px-4 py-3 lg:px-5">
+      <span className="sr-only" role="status" aria-live="polite">
+        {view.clockLabel}. {unreadCount} unread. {view.choices.length} decisions waiting.
+      </span>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3 lg:flex-nowrap">
         {/* Identity */}
         <div className="flex min-w-0 flex-1 basis-0 items-center gap-3">
@@ -147,7 +157,9 @@ export function TopBar({ view, busy, onEndDay, onNeedsYou }: TopBarProps) {
 
             {confirming && (
               <div
+                ref={dialogRef}
                 role="dialog"
+                aria-modal="true"
                 aria-label="Confirm ending the day"
                 className="absolute right-0 top-full z-40 mt-2 w-64 rounded-2xl border border-line-strong bg-panel p-3 shadow-pop"
               >
