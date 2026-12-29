@@ -7,6 +7,12 @@ minute.
 
 This is a **working local MVP**: no accounts, no paid services, no API key required.
 
+![The Day One landing page](docs/landing.png)
+
+The simulated desktop at 09:00:
+
+![The simulated desktop](docs/desktop.png)
+
 ## Quick start
 
 ```bash
@@ -94,5 +100,5 @@ and the generated template, and the provider fallback boundary.
 
 - No auth, accounts, cohorts or recruiter dashboard — results are a shareable local URL (`/results/<sessionId>`).
 - Decisions are multiple choice (no free-text chat) so outcomes stay deterministic.
-- The desktop metaphor targets laptops (≥1024 px). Below that it still works but is cramped: the dock keeps its width and wide sheets scroll sideways.
+- The desktop metaphor is built for laptops. On a phone the dock becomes a horizontal bar and panels stack, but wide sheets still scroll sideways.
 - Signals describe the simulated day only; they are not a prediction of job performance.
