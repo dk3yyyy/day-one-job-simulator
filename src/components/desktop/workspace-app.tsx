@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import { FileCode, ListChecks, Table2, Users } from "lucide-react";
 import { Badge, Button, EmptyState, Spinner, cx } from "@/components/ui";
 import type {
@@ -509,6 +509,27 @@ export function WorkspaceApp({
 
   const tabs = workspaceTabs(view.tools);
   const active = tabs.find((tab) => tab.key === activeTabKey) ?? tabs[0] ?? null;
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+
+  function handleTabKeys(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft" && event.key !== "Home" && event.key !== "End") {
+      return;
+    }
+    const currentIndex = Math.max(
+      0,
+      tabs.findIndex((tab) => tab.key === active?.key),
+    );
+    let nextIndex = currentIndex;
+    if (event.key === "ArrowRight") nextIndex = (currentIndex + 1) % tabs.length;
+    if (event.key === "ArrowLeft") nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+    if (event.key === "Home") nextIndex = 0;
+    if (event.key === "End") nextIndex = tabs.length - 1;
+    const target = tabs[nextIndex];
+    if (!target) return;
+    event.preventDefault();
+    onSelectTab(target.key);
+    tabRefs.current[target.key]?.focus();
+  }
   const pendingTasks = view.tasks.filter((task) => task.status === "todo");
 
   async function submitTask(task: TaskView, input: TaskInput) {
@@ -562,6 +583,7 @@ export function WorkspaceApp({
       <div
         role="tablist"
         aria-label="Workspace tools"
+        onKeyDown={handleTabKeys}
         className="flex shrink-0 items-center gap-1.5 overflow-x-auto border-b border-line px-3 py-2"
       >
         {tabs.map((tab) => {
@@ -569,9 +591,13 @@ export function WorkspaceApp({
           return (
             <button
               key={tab.key}
+              ref={(element) => {
+                tabRefs.current[tab.key] = element;
+              }}
               type="button"
               role="tab"
               aria-selected={selected}
+              tabIndex={selected ? 0 : -1}
               onClick={() => onSelectTab(tab.key)}
               className={cx(
                 "inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors",

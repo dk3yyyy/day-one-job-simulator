@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, CircleQuestionMark } from "lucide-react";
 import { Badge, SignalBadge, Spinner, cx } from "@/components/ui";
 import type { ChoiceView, OptionView, Signal } from "@/lib/types";
@@ -19,13 +19,33 @@ type AnsweredOption = OptionView & { signal?: Signal };
 export function ChoiceBlock({ choice, busy, onAnswer, className }: ChoiceBlockProps) {
   const [submitting, setSubmitting] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const answeredRef = useRef<HTMLDivElement | null>(null);
+  const wasAnsweredRef = useRef(choice.answered);
+
+  useEffect(() => {
+    // The clicked option unmounts, so move focus to the recorded answer instead of losing it.
+    if (choice.answered && !wasAnsweredRef.current) {
+      answeredRef.current?.focus({ preventScroll: true });
+    }
+    wasAnsweredRef.current = choice.answered;
+  }, [choice.answered]);
 
   if (choice.answered) {
     const answeredOption = choice.options.find((option) => option.id === choice.answeredOptionId) as
       | AnsweredOption
       | undefined;
     return (
-      <div className={cx("rounded-2xl border border-line bg-panel-2 px-4 py-3", className)}>
+      <div
+        ref={answeredRef}
+        tabIndex={-1}
+        role="group"
+        aria-label="Recorded decision"
+        className={cx(
+          "rounded-2xl border border-line bg-panel-2 px-4 py-3",
+          FOCUS_RING,
+          className,
+        )}
+      >
         <p className="text-[13px] font-medium leading-snug text-ink">{choice.prompt}</p>
         <div className="mt-2 flex flex-wrap items-center gap-2 text-[13px] leading-snug text-muted">
           <Check size={14} className="shrink-0 text-good" aria-hidden />

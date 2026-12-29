@@ -76,10 +76,10 @@ export function TopBar({ view, busy, onEndDay, onNeedsYou }: TopBarProps) {
           <BrandMark compact />
           <span className="hidden h-7 w-px shrink-0 bg-ink/[0.1] sm:block" aria-hidden />
           <div className="min-w-0">
-            <p className="truncate text-[14px] font-semibold tracking-[-0.01em] text-ink">
+            <p className="text-[14px] font-semibold leading-snug tracking-[-0.01em] text-ink sm:truncate">
               {view.scenario.title}
             </p>
-            <p className="truncate text-[12px] text-muted">{view.scenario.company.oneLiner}</p>
+            <p className="hidden truncate text-[12px] text-muted sm:block">{view.scenario.company.oneLiner}</p>
           </div>
         </div>
 
